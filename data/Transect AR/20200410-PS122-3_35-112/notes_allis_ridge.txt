@@ -1,0 +1,8 @@
+ANJA_53_allis_ridge_center:
+Meter 21,22,23: Snow depth > 120 cm
+
+ANJA_53_allis_ridge_left:
+Meter 39: Snow depth > 120 cm
+
+ANJA_53_allis_ridge_right:
+Meter 27,28,29,30,31,37,38,39,40,41,42,43,44,45: Snow depth > 120 cm

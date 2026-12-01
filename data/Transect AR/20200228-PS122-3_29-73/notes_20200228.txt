@@ -1,0 +1,13 @@
+Transect of Alli's Ridge
+
+All 3 lines, MP (and avalanche probe) and GEM-2, from S to N.
+
+On central line:
+-interference with SIMBA on line 36
+-interference with DTC21 on line 45-47
+
+MP: Dima
+GEM-2: Christian, Polona
+BG: Egor
+
+No calibration.

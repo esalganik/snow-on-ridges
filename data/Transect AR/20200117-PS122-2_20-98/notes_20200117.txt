@@ -1,0 +1,34 @@
+In the afternoon - after Dima convinced his Toughbook to live long enough to download the ADCP data, we decided to make a transect of a more fresh and less consolidated ridge. We picked 'Alli's Ridge'. That is a ridge just North of the Northern transect loop, that formed recently (a week and a half or two weeks ago) in 'the lead, where Alli went swimming' (Alli's lead). The sail of the ridge is very steep, not snow covered (even after strong wind redistribution event in the last days) and from 1 m to ~4 me tall. The lead and ridge are also regularly scanned by the Lidar from the 'Big Block'. There is an AARI seismic station just across the lead on the SYI ice. There we first did a ~50 m GEM-2 and Magnaprobe transect. The transect is marked by bamboo sticks and hope we (and next legs) can repeat is about once a month to follow its consolidation. We drilled 3 drill holes: 5.5 m, 6.75 m, and 7.95m. The blocks in the ridge crest were SYI and close to 1 m thick. The blocks on the lead side were only 20 cm thick.
+
+MP: Dima
+GEM-2: Polona and Egor
+
+Calibration:
+0   0 (bad)
+1   0
+2   23, 24
+3   51, 49.5
+4   75, 74
+5   101, 99
+5   125, 123
+7   150.5, 149
+8   175, 173.5
+
+Holes:
+(this tape measure is different then before! The one before had no offset. This one has 3cm offset. Possible one calibration before was done with such tape and should be corrected. The measures today are already corrected fo this 3cm offset)
+
+
+w:1.1
+s:1.29
+
+w:1.13
+s:1.29
+
+w:1.1
+s:1.28
+
+w:1.1
+s:1.28
+
+w:1.08
+s:1.25
