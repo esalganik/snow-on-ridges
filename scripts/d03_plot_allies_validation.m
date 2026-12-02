@@ -262,7 +262,7 @@ for p=1:numel(plot_indices)
     ax=nexttile(tl,tile);hold(ax,'on');
     % Same RAW, x-sorted Magnaprobe points as diagnostic_07: no smoothing.
     hMP=plot(ax,V.MPX,V.MPH,'-','Color',cMP,'LineWidth',1.70);
-    hALS=plot(ax,V.ALSX,V.ALSH,'-','Color',cALS,'LineWidth',1.85);
+        hALS=plot(ax,V.ALSX,V.ALSH,'--','Color',cALS,'LineWidth',1.85);
     xlim(ax,profile_xlim);ylim(ax,profile_ylim);
     xticks(ax,-20:10:20);yticks(ax,0:0.5:2);
     title(ax,sprintf('%s: MP %s, ALS %s',char(V.Transect), ...
