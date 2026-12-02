@@ -82,7 +82,7 @@ PS122_2_25_44_20200218_ROV_MULTIBEAM_v1_new.tab
 PS122_3_29_14_20200225_ROV_MULTIBEAM_v2_HR_new.tab
 ```
 
-Use the corresponding tab-delimited XYZ surveys with local X/Y coordinates and sea-ice draft in metres. The code expects the exact listed filenames and column headers. **Version check:** confirm that the downloaded files correspond to these local `_new.tab` files, including both 28 January surveys and the HR products. The repository archive did not include these raw files, so their equivalence to the public downloads has not been established. Do not silently substitute a different survey version.
+Download the ten files listed above from the version 2.0 collection (PANGAEA.971872), retaining their original filenames and column headers. All ten filenames match the published collection, including both 28 January surveys and the high-resolution products. The `v1` and `v2` strings in individual filenames are retained as published.
 
 ## 3. Magnaprobe measurements — `data/Transect ridge/` and `data/Transect AR/`
 
@@ -176,7 +176,7 @@ Download monthly 25 km NetCDF files for the seven ice seasons from August 2018 t
 
 ## 11. CARRA2 — `data/`
 
-**Source:** Pelt et al. (2025), [Pan-Arctic regional reanalysis sub-daily data](https://doi.org/10.24381/f5effe24), [CDS download form](https://cds.climate.copernicus.eu/datasets/reanalysis-pan-carra?tab=download).
+**Source:** [CARRA2 pan-Arctic regional reanalysis daily and monthly data](https://cds.climate.copernicus.eu/datasets/reanalysis-pan-carra-means?tab=overview), [CDS download form](https://cds.climate.copernicus.eu/datasets/reanalysis-pan-carra-means?tab=download).
 
 The expected local NetCDF names are:
 
@@ -184,10 +184,14 @@ The expected local NetCDF names are:
 |---|---|---|
 | `carra2_prec_2019.nc` | Total precipitation (`tp`) and time integral of total solid precipitation flux (`titspf`) | August–December 2019 |
 | `carra2_prec_2020.nc` | Same | January–May 2020 |
-| `carra2_Ta_2019.nc` | 2 m air temperature | August–December 2019 |
-| `carra2_Ta_2020.nc` | 2 m air temperature | January–May 2020 |
+| `carra2_Ta_2019.nc` | Daily mean 2 m air temperature (`t2m`) | August–December 2019 |
+| `carra2_Ta_2020.nc` | Daily mean 2 m air temperature (`t2m`) | January–May 2020 |
 
-Use sub-daily data, NetCDF format, geographic coverage including the entire MOSAiC drift trajectory for the study period, and retain valid times, latitude, longitude and units. See `b02_carra2_precipitation.m` and `b06_air_temperature.m`. **Exact retrieval settings:** the original CDS request (bounding box, product type, forecast lead times and sampling times) is not contained in the supplied archive. Record the original request or provide the exact four NetCDFs in a persistent data archive before claiming exact reproduction from downloads. The local filenames alone do not define the extraction.
+Download daily total precipitation, daily total solid precipitation, and daily mean 2 m air temperature at 2.5 km resolution for 1 August 2019–31 May 2020.
+
+The extended MOSAiC drift trajectory is contained within 82–90° N and 7–144° E, including a spatial margin (CDS area: [90, 7, 82, 144], ordered North, West, South, East). The original analysis used the full pan-Arctic grid.
+
+Select NetCDF format and split the downloads by calendar year, using the filenames listed above. Retain the original latitude, longitude, and time coordinates. Used by `b02_carra2_precipitation.m` and `b06_air_temperature.m`.
 
 ## 12. Ice mass balance buoys — `data/`
 
@@ -199,7 +203,7 @@ Required filename: `MOSAiC_IMB_extended_v1.nc`. Used by `b03_imb_processing.m` a
 
 **Source:** Wagner et al. (2021), [Snow water equivalent retrievals from SnowMicroPen data from MOSAiC Leg 1–Leg 3](https://doi.org/10.1594/PANGAEA.927460).
 
-Required local filename: `SnowMicroPen_MOSAiC.tab`. Retain the tab-delimited data and header expected by `b04_snow_depth.m`. If the public download has a different name, rename the corresponding file; if it is a collection of separate files, document the original merge/export instead of assuming they are interchangeable.
+Download the tab-delimited dataset from PANGAEA.927460 and save it as `SnowMicroPen_MOSAiC.tab`. Retain the original data and metadata header. Used by `b04_snow_depth.m`.
 
 ## 14. KAZR precipitation — `data/`
 
@@ -225,4 +229,4 @@ Download the tab-delimited data with headers. Used by `b06_air_temperature.m`.
 
 ## Reproduction notes
 
-The raw input names and locations above were checked against the MATLAB scripts. Dataset links identify the cited source products; not every downloadable file has been independently inspected. Resolve the specific version/export questions above using the original input files before publishing this documentation as final. The repository's `run_all.m` generates processed products and manuscript figures; see the root README for workflow instructions. No original data files are supplied with this README.
+The input filenames and locations above correspond to those expected by the MATLAB scripts. The repository's `run_all.m` generates processed products and manuscript figures; see the root README for workflow instructions. Large external datasets are not included in the repository.
