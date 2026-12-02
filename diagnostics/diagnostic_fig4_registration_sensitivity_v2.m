@@ -1,5 +1,5 @@
 
-function diagnostic_fig4_along_ridge_sensitivity()
+function diagnostic_fig4_registration_sensitivity_v2()
 % Along-ridge registration sensitivity of ALS-Magnaprobe validation.
 %
 % Investigates the uncertainty in transect position ALONG the ridge.
