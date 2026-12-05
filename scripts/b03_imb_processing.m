@@ -28,9 +28,9 @@ carraCache = fullfile(processedDir,'A12_CARRA2_MOSAiC_daily_processed.mat');
 smlgRawCache = fullfile(processedDir,'A13_MERRA2_SMLG_5x5_raw_processed.mat');
 imbCache = fullfile(processedDir,'A13_IMB_snow_ice_processed.mat');
 
-figureMain = fullfile(projectDir,'A13_IMB_SMLG_CARRA2_15_ALS_v2.png');
-figureSmooth = fullfile(projectDir,'A13_SMLG_smoothing_sensitivity.png');
-figureIce = fullfile(projectDir,'A13_IMB_ice_thickness_snow_accumulation.png');
+figureMain = fullfile(projectDir,'figures','A13_IMB_SMLG_CARRA2_15_ALS_v2.png');
+figureSmooth = fullfile(projectDir,'figures','A13_SMLG_smoothing_sensitivity.png');
+figureIce = fullfile(projectDir,'figures','A13_IMB_ice_thickness_snow_accumulation.png');
 
 alsDates = datetime([ ...
     "2019-10-02"; "2019-10-20"; "2019-12-24"; "2019-12-25"; ...

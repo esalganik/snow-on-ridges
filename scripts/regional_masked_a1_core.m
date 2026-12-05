@@ -156,7 +156,7 @@ clear WM
 % RECALCULATION SWITCH
 % =========================================================
 
-force_recalculate = false;
+force_recalculate = true;
 
 % =========================================================
 % SCANS
@@ -168,7 +168,7 @@ force_recalculate = false;
 %
 % Alternatively choose 'manual' and supply ALS file indices.
 %
-scan_selection_mode = 'tracked_ridge_dates';
+scan_selection_mode = 'manual';
 scan_indices_manual = 1:15;
 
 ridge_statistics_dir = fullfile(base_dir,'processed','ridge_statistics');
@@ -260,7 +260,7 @@ switch lower(scan_selection_mode)
         for iR = 1:numel(D)
             tok = regexp(D(iR).name,'^R(\d+)_statistics\.mat$', ...
                 'tokens','once');
-            if isempty(tok) || str2double(tok{1}) > 40
+            if isempty(tok) || str2double(tok{1}) > 43
                 continue
             end
             f = fullfile(D(iR).folder,D(iR).name);

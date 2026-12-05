@@ -2,11 +2,8 @@ function c01_import_als()
 % Recreates the twelve rotated ALS grids from the original sail_keel.m.
 % Original sail_data.mat is never changed.
 root = fileparts(fileparts(mfilename('fullpath')));
-rawDir = fullfile(root,'data','als');
-% Existing central ALS archive is an optional fallback to avoid duplicating large files.
-if ~isfolder(rawDir) || isempty(dir(fullfile(rawDir,'*.nc')))
-    rawDir = fullfile(fileparts(root),'datasets','als');
-end
+P = project_paths();
+rawDir = P.als;
 outFile = fullfile(root,'processed','r1_als_rebuilt.mat');
 scanSpec = {
     'fb_11_12', 'awi-mosaic-l4-als-vq580-stere-0p50m-20191112T102816-20191112T105946-fv2p0.nc', [-355.267, -271.795, -406.27, -321.8], -0.68;

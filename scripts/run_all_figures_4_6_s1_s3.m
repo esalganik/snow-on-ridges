@@ -28,7 +28,7 @@ alsDir = fullfile(processed,'ALS_large_colocated');
 regionalDir = fullfile(processed,'regional');
 alsRebuilt = false;
 
-fprintf('\nRUN ALL: FIGURES 1, 5, 6, 7, A1, A2\n');
+fprintf('\nRUN ALL: FIGURES 1, 5, 6, 7, S1, S2\n');
 fprintf('Repository: %s\nRebuild processed: %d\n',root,rebuildProcessed);
 if ~isfolder(figures), mkdir(figures); end
 
@@ -80,6 +80,7 @@ assert(numel(alsFiles) == 15, ...
 rebuildProcessed = rebuildProcessed || alsRebuilt;
 if rebuildProcessed || ~allRidgeFiles(ridgeDir,'_final_colocation.mat')
     execute('a04_register_ridges.m');
+    rebuildProcessed = true;
 end
 assert(allRidgeFiles(ridgeDir,'_final_colocation.mat'), ...
     'A04 did not produce all 43 ridge registrations.');
@@ -87,11 +88,12 @@ assert(allRidgeFiles(ridgeDir,'_final_colocation.mat'), ...
 % A06: ridge statistics (requires inputs/ridge_analysis_regions.mat).
 if rebuildProcessed || ~allRidgeFiles(statsDir,'_statistics.mat')
     execute('a06_reproduce_ridge_statistics.m');
+    rebuildProcessed = true;
 end
 assert(allRidgeFiles(statsDir,'_statistics.mat'), ...
     'A06 did not produce all 43 ridge statistics files.');
 
-% A07 is required by S3 even if other tracked files already exist.
+% A07 is required by S2 even if other tracked files already exist.
 if rebuildProcessed || ~allPredictors(statsDir)
     execute('a07_reproduce_used_initial_ridge_predictors.m');
 end
@@ -115,20 +117,28 @@ maskedOutput = fullfile(regionalDir, ...
     'regional_ridge_statistics_40ridge_dates_v4_masked_fullscan_mode.mat');
 if rebuildProcessed || ~isfile(regionalOutput) || ~isfile(maskedOutput)
     execute('a14_reproduce_regional_minimum_widths.m');
+    rebuildProcessed = true;
 end
 requireFile(maskedOutput);
 requireFile(regionalOutput);
 runIfMissing('a17_regional_snow_predictions.m', ...
     fullfile(regionalDir,'regional_snow_predictions.mat'));
 
-% Plotting order follows manuscript numbering; only relevant scripts run.
+% Ensure that the IMB snow-depth cache required by Figure 7 exists.
+imbFile = fullfile(processed,'A13_IMB_snow_ice_processed.mat');
+if ~isfile(imbFile)
+    run_fig1();
+end
+requireFile(imbFile);
+
+% Manuscript figures.
 plots = { ...
+    'a19_plot_figure1_map.m'
     'a12_plot_snow_accumulation_model.m'
     'a16_plot_regional_morphology.m'
     'a18_plot_regional_snow_budget.m'
-    'a19_plot_supplementary_figure_S1.m'
-    'a20_plot_supplementary_figure_S2.m'
-    'a21_plot_supplementary_figure_S3.m'};
+    'a20_plot_supplementary_figure_S1.m'
+    'a21_plot_supplementary_figure_S2.m'};
 
 for i=1:numel(plots)
     execute(plots{i});
@@ -145,7 +155,8 @@ fprintf('\nCompleted all six plotting scripts.\n');
     end
     function runIfMissing(filename,outputPath)
         if rebuildProcessed || ~isfile(outputPath)
-            execute(filename);
+             execute(filename);
+             rebuildProcessed = true;
         else
             fprintf('Reusing: %s\n',outputPath);
         end

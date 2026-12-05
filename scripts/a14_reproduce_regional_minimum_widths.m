@@ -76,10 +76,6 @@ correctedFile = fullfile( ...
 % USER SETTINGS
 % =========================================================
 
-% Force the masked A1 calculation even when its existing
-% reproducibility output is compatible.
-forceMaskedA1 = false;
-
 % Run masked A1 before the minimum-width calculation.
 % Keep true on the first run.
 runMaskedA1 = true;

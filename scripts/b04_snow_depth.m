@@ -164,6 +164,17 @@ absPrimary(absN==0)=NaN;
 [k,dh,nPair,which]=pairedIncrements(daily,studyDates,imbStepDays,primary);
 accum=chainIncrements(dh,nPair,minPairedBuoys);
 
+% Diagnostic: IMB support for the October-April comparison
+q = k(1:end-1) < datetime(2020,4,15,'TimeZone','UTC') ...
+    & nPair >= minPairedBuoys;
+usedIDs = unique(vertcat(which{q}));
+
+fprintf('Selected non-ridge IMBs: %d\n',nnz(primary));
+fprintf('Contributing IMBs (Oct-Apr): %d\n',numel(usedIDs));
+fprintf('Paired IMBs per interval: %d-%d (mean %.1f)\n', ...
+    min(nPair(q)),max(nPair(q)),mean(nPair(q)));
+disp(labels(usedIDs));
+
 % LOBO: variation in chained accumulation after excluding one IMB.
 % Use >=3 pairs for sensitivity as in the reference-date test;
 % requiring >=5 would invalidate early intervals after removal.

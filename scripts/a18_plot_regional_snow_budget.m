@@ -1,90 +1,16 @@
-
-% =========================================================
-% A18 - FIGURE 7: REGIONAL RIDGE SNOW ACCUMULATION
-%
-% Four-panel analysis of ridge-associated snow accumulation.
-%
-% PANEL A:
-%   A60 signed-distance snow anomaly from tracked ridges.
-%   One actual peak-accumulation scan per ridge.
-%   Background reference at |x| = 40-50 m.
-%   1000 independent-ridge bootstrap repetitions.
-%
-% PANELS B-D:
-%   Use A17 SAVED regional predictions.
-%   No recalculation of regional snow model.
-%
-% INPUTS:
-%   A06: processed/ridge_statistics/R*_statistics.mat
-%   A10: processed/ridge_width_corrected.mat
-%   A17: processed/regional/regional_snow_predictions.mat
-%
-% OUTPUT:
-%   figures/Fig7_snow_budget.png
-%
-% =========================================================
-
+% A18 - FIGURE 7: REGIONAL SNOW ACCUMULATION AND SNOW DEPTH
+% (a-c) Saved A17 regional predictions; (d) original Fig. A4a reconstruction.
+% Output: figures/Fig7_snow_budget.png
 clear; close all;
-
-% =========================================================
-% PATHS
-% =========================================================
-
-projectDir = ...
-    fileparts(fileparts(mfilename('fullpath')));
-
+projectDir = fileparts(fileparts(mfilename('fullpath')));
 processedDir = fullfile(projectDir,'processed');
-
-ridgeDir = fullfile( ...
-    processedDir,'ridge_statistics');
-
-trackedFile = fullfile( ...
-    processedDir,'ridge_width_corrected.mat');
-
-regionalFile = fullfile( ...
-    processedDir,'regional', ...
-    'regional_snow_predictions.mat');
-
+regionalFile = fullfile(processedDir,'regional','regional_snow_predictions.mat');
+fIMB = fullfile(processedDir,'A13_IMB_snow_ice_processed.mat');
 figureDir = fullfile(projectDir,'figures');
-
-figureFile = fullfile( ...
-    figureDir,'Fig7_snow_budget.png');
-
-assert(isfile(trackedFile), ...
-    'Missing A10 tracked-ridge dataset.');
-
-assert(isfile(regionalFile), ...
-    'Missing A17 regional predictions.');
-
-assert(isfolder(ridgeDir), ...
-    'Missing reproduced A06 ridge statistics folder.');
-
-if ~isfolder(figureDir)
-    mkdir(figureDir);
-end
-
-% =========================================================
-% SETTINGS - ORIGINAL A23 / A60
-% =========================================================
-
-initialHeightThreshold_m = 1.0;
-
-profileStep_m = 0.5;
-
-profileX_m = (-50:profileStep_m:50)';
-
-backgroundRange_m = [40 50];
-
-minimumProfileCoverage = 0.995;
-
-bootstrapN = 1000;
-
-randomSeed = 60;
-
-showX_m = [-25 25];
-
-season0 = datetime(2019,10,1);
-
+figureFile = fullfile(figureDir,'Fig7_snow_budget.png');
+assert(isfile(regionalFile),'Missing A17 regional predictions.');
+assert(isfile(fIMB),'Missing IMB data.');
+if ~isfolder(figureDir), mkdir(figureDir); end
 % Original color scheme
 blue   = [0.16 0.46 0.74];
 orange = [0.83 0.42 0.23];
@@ -95,23 +21,10 @@ dark = [0.10 0.10 0.10];
 groupColors = [blue;orange;green];
 groupLineStyles = {'-','--','-.'};
 
-groupLabels = { ...
-    'FYI, initial H < 1 m', ...
-    'FYI, initial H >= 1 m', ...
-    'SYI'};
-
 regionalGroupLabels = { ...
     'FYI, H < 1 m', ...
-    'FYI, H >= 1 m', ...
+    'FYI, H \geq 1 m', ...
     'SYI'};
-
-% =========================================================
-% LOAD A17 REGIONAL PREDICTIONS
-% =========================================================
-
-fprintf('\n====================================================\n');
-fprintf('A18 - REPRODUCE FIGURE 6\n');
-fprintf('====================================================\n');
 
 A = load(regionalFile);
 
@@ -174,548 +87,100 @@ fprintf('May 2020 nominal coverage: %.1f %%\n', ...
 fprintf('May 2020 regional equivalent: %.2f cm\n', ...
     E_tot_sup(end));
 
-% =========================================================
-% LOAD A10 TRACKED RIDGES
-% =========================================================
+R = load(regionalFile,'RegionalSnowSummary','Ngrp_sup');
+T = R.RegionalSnowSummary;
+scan = dateshift(datetime(T.Date(:)),'start','day');
+if ~isempty(scan.TimeZone), scan.TimeZone = ''; end
+n = numel(scan);
+assert(n==15 && all(diff(scan)>days(0)), ...
+    'Expected 15 chronologically ordered ALS surveys.');
 
-B = load(trackedFile,'CorrectedObservations');
+sampleKm     = double(T.ValidLength_km(:));
+numCrossings = sum(double(R.Ngrp_sup),2);
+density      = numCrossings ./ sampleKm;
+accumulation = double(T.SupportedSnow_cm(:));
+fRidge       = double(T.SupportedFraction(:));
+assert(all(isfinite(density) & density>0) && ...
+       all(isfinite(accumulation)) && ...
+       all(isfinite(fRidge) & fRidge>=0 & fRidge<=1), ...
+       'Invalid regional prediction fields.');
 
-assert(isfield(B,'CorrectedObservations'), ...
-    'Missing CorrectedObservations.');
+I = load(fIMB,'imbTime','buoySnowCM','labels','snowIncluded');
+t = dateshift(datetime(I.imbTime(:)),'start','day');
+if ~isempty(t.TimeZone), t.TimeZone = ''; end
+snow     = double(I.buoySnowCM);
+labels   = strtrim(string(I.labels(:)));
+included = logical(I.snowIncluded(:));
+assert(isequal(size(snow),[numel(labels),numel(t)]), ...
+    'Unexpected IMB matrix dimensions.');
+snow(~included,:) = NaN;
+snow(~isfinite(snow) | snow<0) = NaN;
 
-T = B.CorrectedObservations;
+ridgeIDs    = ["DTC11","DTC12","DTC15","DTC22","DTC24","DTC25","DTC26","T60","T61"];
+deformedIDs = ["DTC16","DTC23","DTC31","DTC32","T79"];
+levelIDs    = ["DTC08","DTC09","DTC10","DTC20","DTC33","DTC44","T63","T70"];
+thickIDs    = ["T62","T63","T64","T66","T70","T58","T67","T74","T75","T76"];
+thickM      = [0.82,1.06,1.74,0.40,0.45,1.57,1.44,1.67,1.65,1.51];
+nonRidge = included & ismember(labels,[levelIDs,thickIDs(thickM<2)]) & ...
+    ~ismember(labels,[ridgeIDs,deformedIDs]);
 
-requiredT = { ...
-    'RidgeID', ...
-    'ScanIndex', ...
-    'IceType', ...
-    'H_A35_m', ...
-    'QCpass', ...
-    'Snow30_cm'};
-
-assert(all(ismember( ...
-    requiredT,T.Properties.VariableNames)), ...
-    'A10 tracked table lacks required variables.');
-
-% Accept the reproduced A10 DateNum schema.
-if ismember('DateNum',T.Properties.VariableNames)
-
-    if isdatetime(T.DateNum)
-
-        obsDate = T.DateNum;
-
-    else
-
-        obsDate = datetime( ...
-            double(T.DateNum), ...
-            'ConvertFrom','datenum');
-
+[daysIMB,~,dateGroup] = unique(t);
+meanIMB = nan(numel(daysIMB),1);
+for j = 1:numel(daysIMB)
+    buoyMean = mean(snow(nonRidge,dateGroup==j),2,'omitnan');
+    valid = isfinite(buoyMean);
+    if nnz(valid) >= 2
+        meanIMB(j) = mean(buoyMean(valid));
     end
-
-elseif ismember('Date',T.Properties.VariableNames)
-
-    if isdatetime(T.Date)
-
-        obsDate = T.Date;
-
-    else
-
-        obsDate = datetime( ...
-            double(T.Date), ...
-            'ConvertFrom','datenum');
-
-    end
-
-else
-
-    error('A10 lacks DateNum or Date.');
-
 end
 
-T.ObservationDate = dateshift(obsDate,'start','day');
-
-% Convert RidgeID robustly from numeric or "R23" format.
-ridgeText = string(T.RidgeID);
-
-ridgeNumber = nan(height(T),1);
-
-for j = 1:height(T)
-
-    label = char(strtrim(ridgeText(j)));
-
-    if ~isempty(label) && ...
-       (label(1)=='R' || label(1)=='r')
-
-        label = label(2:end);
-
-    end
-
-    ridgeNumber(j) = str2double(label);
-
+seedDate = datetime(2019,10,10);
+cohortDates = [seedDate; scan(2:end)];
+cohortSnow = nan(n,1);
+for k = 1:n
+    idx = find(daysIMB==cohortDates(k));
+    assert(isscalar(idx) && isfinite(meanIMB(idx)), ...
+        'No valid non-ridge IMB snow depth for %s.',datestr(cohortDates(k)));
+    cohortSnow(k) = meanIMB(idx);
 end
-
-assert(all(isfinite(ridgeNumber)), ...
-    'Could not interpret one or more ridge IDs.');
-
-T.RidgeNumber = ridgeNumber;
-
-% Original A60 QC cohort.
-valid = ...
-    logical(T.QCpass) & ...
-    isfinite(double(T.H_A35_m)) & ...
-    isfinite(double(T.Snow30_cm)) & ...
-    ~isnat(T.ObservationDate);
-
-T = T(valid,:);
-
-T = sortrows(T, ...
-    {'RidgeNumber','ObservationDate'});
-
-ids = unique(T.RidgeNumber);
-
-nr = numel(ids);
-
-fprintf('QC observations: %d\n',height(T));
-fprintf('Physical ridges: %d\n',nr);
-
-assert(nr==43, ...
-    'Expected the 43-ridge tracking cohort.');
-
-% =========================================================
-% SPATIAL PROFILE SETTINGS
-% =========================================================
-
-x = profileX_m;
-
-nx = numel(x);
-
-bg = ...
-    abs(x)>=backgroundRange_m(1) & ...
-    abs(x)<=backgroundRange_m(2);
-
-bgLeft = ...
-    x>=-backgroundRange_m(2) & ...
-    x<=-backgroundRange_m(1);
-
-bgRight = ...
-    x>=backgroundRange_m(1) & ...
-    x<=backgroundRange_m(2);
-
-% One selected actual snow profile per physical ridge.
-P = nan(nx,nr);
-
-group = nan(1,nr);
-
-Nscans = zeros(1,nr);
-
-selectedDate = NaT(1,nr);
-
-background = nan(1,nr);
-backgroundLeft = nan(1,nr);
-backgroundRight = nan(1,nr);
-
-% =========================================================
-% RECONSTRUCT ORIGINAL A60 PEAK-SCAN PROFILES
-%
-% For each tracked ridge:
-%
-% 1. Read its A06 hydrostatic snow profile.
-% 2. Match rows to A10 scan indices.
-% 3. Interpolate onto -50:0.5:50 m.
-% 4. Reject incomplete profiles.
-% 5. Select the actual scan having the maximum
-%    A10 Snow30_cm.
-% 6. Subtract its own outer reference |x|=40-50 m.
-%
-% No pointwise maximum over multiple dates.
-% =========================================================
-
-for ir = 1:nr
-
-    id = ids(ir);
-
-    rr = T(T.RidgeNumber==id,:);
-
-    ridgeFile = fullfile( ...
-        ridgeDir, ...
-        sprintf('R%d_statistics.mat',id));
-
-    if ~isfile(ridgeFile)
-
-        warning('R%d statistics file missing.',id);
-        continue
-
-    end
-
-    S = load( ...
-        ridgeFile,'hydro_profile','profile_limits');
-
-    if ~isfield(S,'hydro_profile') || ...
-       ~isfield(S,'profile_limits')
-
-        warning('R%d lacks required spatial profiles.',id);
-        continue
-
-    end
-
-    h = double(S.hydro_profile);
-
-    limits = double(S.profile_limits(:));
-
-    if numel(limits)<2 || size(h,2)<3
-
-        warning('R%d has invalid profile geometry.',id);
-        continue
-
-    end
-
-    xn = linspace( ...
-        limits(1),limits(2),size(h,2))';
-
-    if any(diff(xn)<=0) || ...
-       xn(1)>x(1) || xn(end)<x(end)
-
-        warning('R%d insufficient profile range.',id);
-        continue
-
-    end
-
-    k = double(rr.ScanIndex(:));
-
-    validK = ...
-        isfinite(k) & ...
-        k==fix(k) & ...
-        k>=1 & ...
-        k<=size(h,1);
-
-    rr = rr(validK,:);
-
-    k = k(validK);
-
-    if isempty(k)
-        continue
-    end
-
-    Q = nan(nx,numel(k));
-
-    for j = 1:numel(k)
-
-        profile = h(k(j),:)';
-
-        good = ...
-            isfinite(profile) & isfinite(xn);
-
-        if nnz(good)>2
-
-            Q(:,j) = ...
-                interp1( ...
-                xn(good), ...
-                profile(good), ...
-                x,'linear',NaN)*100;
-
-        end
-
-    end
-
-    % Require at least 99.5% spatial coverage,
-    % following original A60 settings.
-    complete = ...
-        mean(isfinite(Q),1)>=minimumProfileCoverage;
-
-    rr = rr(complete,:);
-
-    Q = Q(:,complete);
-
-    if isempty(Q)
-        continue
-    end
-
-    % -----------------------------------------------------
-    % Select the actual observation with maximum
-    % measured/ALS-derived 30-m snow accumulation.
-    % -----------------------------------------------------
-
-    [~,best] = max(double(rr.Snow30_cm));
-
-    profile = Q(:,best);
-
-    selectedDate(ir) = rr.ObservationDate(best);
-
-    if any(~isfinite(profile))
-        continue
-    end
-
-    P(:,ir) = profile;
-
-    Nscans(ir) = size(Q,2);
-
-    % -----------------------------------------------------
-    % Ice-type groups using INITIAL tracked sail height.
-    % -----------------------------------------------------
-
-    ice = string(rr.IceType(1));
-
-    if any(string(rr.IceType)~=ice)
-
-        P(:,ir) = NaN;
-        continue
-
-    end
-
-    if ice=="SYI"
-
-        group(ir) = 3;
-
-    elseif ice=="FYI"
-
-        if double(rr.H_A35_m(1)) < ...
-                initialHeightThreshold_m
-
-            group(ir) = 1;
-
+background = cohortSnow;
+
+liveDensity = zeros(n,1);
+initialSnow = nan(n,1);
+for k = 1:n
+    if k==1
+        liveDensity(1) = density(1);
+    else
+        delta = density(k) - density(k-1);
+        if delta >= 0
+            liveDensity(k) = delta;
         else
-
-            group(ir) = 2;
-
+            liveDensity(1:k-1) = liveDensity(1:k-1) * density(k) / density(k-1);
         end
-
-    else
-
-        P(:,ir) = NaN;
-        continue
-
     end
-
-    % -----------------------------------------------------
-    % Outer reference is from the SAME ridge profile.
-    % It is not an independent level-ice observation.
-    % -----------------------------------------------------
-
-    background(ir) = mean(profile(bg));
-
-    backgroundLeft(ir) = mean(profile(bgLeft));
-
-    backgroundRight(ir) = mean(profile(bgRight));
-
+    initialSnow(k) = sum(liveDensity .* cohortSnow) / sum(liveDensity);
 end
 
-% =========================================================
-% KEEP COMPLETE RIDGE PROFILES
-% =========================================================
+ridgeDepth = accumulation + initialSnow;
+localEnhancement = ridgeDepth - background;
+regionalMean = fRidge .* ridgeDepth + (1-fRidge) .* background;
+fSnowRidge = fRidge .* ridgeDepth ./ regionalMean;
+assert(all(abs(fSnowRidge + (1-fRidge).*background./regionalMean - 1) < 1e-10), ...
+    'Snow-volume fractions must sum to unity.');
 
-ok = ...
-    all(isfinite(P),1) & ...
-    isfinite(group) & ...
-    isfinite(background);
+cBlue   = [0.20 0.43 0.64];
+cOrange = [0.77 0.43 0.16];
+cGray   = [0.55 0.58 0.62];
+cDark   = [0.18 0.25 0.33];
 
-P = P(:,ok);
 
-group = group(ok);
-
-background = background(ok);
-
-backgroundLeft = backgroundLeft(ok);
-backgroundRight = backgroundRight(ok);
-
-ids = ids(ok);
-
-Nscans = Nscans(ok);
-
-selectedDate = selectedDate(ok);
-
-assert(~isempty(ids), ...
-    'No complete ridge profiles reconstructed.');
-
-fprintf('\nComplete ridge profiles: %d\n',numel(ids));
-
-% =========================================================
-% ORIGINAL A60 INDEPENDENT-RIDGE BOOTSTRAP
-%
-% One physical ridge is the sampling unit.
-% Same fixed seed and number of bootstrap repetitions.
+% Four panels, matching Figure 5 typography and no gridlines.
+fig = figure('Color','w','Units','centimeters','Position',[3 3 23 16]);
+tl = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
+% PANEL (a): REGIONAL MEAN SNOW ACCUMULATION
 % =========================================================
 
-rng(randomSeed);
-
-ng = 3;
-
-mu = nan(nx,ng);
-low = nan(nx,ng);
-high = nan(nx,ng);
-
-anom = nan(nx,ng);
-alo = nan(nx,ng);
-ahi = nan(nx,ng);
-
-Bmean = nan(1,ng);
-Blow = nan(1,ng);
-Bhigh = nan(1,ng);
-
-counts = zeros(1,ng);
-
-fprintf('\n====================================================\n');
-fprintf('A60 - BOOTSTRAPPED SNOW ANOMALIES\n');
-fprintf('====================================================\n');
-
-for g = 1:ng
-
-    q = group==g;
-
-    Y = P(:,q);
-
-    b = background(q);
-
-    n = size(Y,2);
-
-    counts(g) = n;
-
-    assert(n>=2, ...
-        'Insufficient complete ridges in group %d.',g);
-
-    % Subtract each ridge's own outer reference.
-    D = Y-b;
-
-    mu(:,g) = mean(Y,2);
-
-    anom(:,g) = mean(D,2);
-
-    Bmean(g) = mean(b);
-
-    boots = nan(nx,bootstrapN);
-
-    bootsA = nan(nx,bootstrapN);
-
-    bootsB = nan(1,bootstrapN);
-
-    for ib = 1:bootstrapN
-
-        take = randi(n,[1 n]);
-
-        boots(:,ib) = mean(Y(:,take),2);
-
-        bootsA(:,ib) = mean(D(:,take),2);
-
-        bootsB(ib) = mean(b(take));
-
-    end
-
-    low(:,g) = prctile( ...
-        boots,2.5,2);
-
-    high(:,g) = prctile( ...
-        boots,97.5,2);
-
-    alo(:,g) = prctile( ...
-        bootsA,2.5,2);
-
-    ahi(:,g) = prctile( ...
-        bootsA,97.5,2);
-
-    Blow(g) = prctile(bootsB,2.5);
-
-    Bhigh(g) = prctile(bootsB,97.5);
-
-    fprintf('%s\n',groupLabels{g});
-
-    fprintf('  N = %d ridges\n',n);
-
-    fprintf( ...
-        '  Outer reference = %.2f cm [%.2f, %.2f]\n', ...
-        Bmean(g),Blow(g),Bhigh(g));
-
-    [peak,idx] = max(anom(:,g));
-
-    fprintf( ...
-        '  Peak anomaly = %.2f cm at %+g m\n', ...
-        peak,x(idx));
-
-end
-
-% =========================================================
-% FIGURE 7
-% =========================================================
-
-fig = figure( ...
-    'Color','w', ...
-    'Units','centimeters', ...
-    'Position',[3 3 23.0 15.5], ...
-    'Name','Regional ridge snow accumulation');
-
-tl = tiledlayout( ...
-    fig,2,2, ...
-    'TileSpacing','compact', ...
-    'Padding','compact');
-
-% =========================================================
-% PANEL (a): TRACKED SNOW ANOMALY
-% =========================================================
-
-ax1 = nexttile(tl,1);
-
-hold(ax1,'on');
-box(ax1,'on');
-
-hProfile = gobjects(1,3);
-
-for g = 1:3
-
-    c = groupColors(g,:);
-
-    patch(ax1, ...
-        [x;flipud(x)], ...
-        [alo(:,g);flipud(ahi(:,g))], ...
-        c, ...
-        'FaceAlpha',0.10, ...
-        'EdgeColor','none', ...
-        'HandleVisibility','off');
-
-    hProfile(g) = plot( ...
-        ax1,x,anom(:,g),groupLineStyles{g}, ...
-        'Color',c, ...
-        'LineWidth',1.7, ...
-        'DisplayName',sprintf( ...
-        '%s (n=%d)', ...
-        groupLabels{g},counts(g)));
-
-end
-
-yline(ax1,0,'-', ...
-    'Color',[0.6 0.6 0.6], ...
-    'LineWidth',0.7, ...
-    'HandleVisibility','off');
-
-xline(ax1,-15,':', ...
-    'Color',[0.65 0.65 0.65], ...
-    'HandleVisibility','off');
-
-xline(ax1,15,':', ...
-    'Color',[0.65 0.65 0.65], ...
-    'HandleVisibility','off');
-
-xlim(ax1,showX_m);
-
-ax1.XTick = -20:10:20;
-
-ylim(ax1,[-15 75]);
-
-ylabel(ax1,'Snow anomaly (cm)');
-
-xlabel(ax1,'Distance from crest (m)');
-
-title(ax1, ...
-    'Snow accumulation relative to background', ...
-    'FontWeight','normal');
-
-legend(ax1,hProfile, ...
-    'Location','northwest', ...
-    'FontSize',8, ...
-    'Box','off');
-
-% =========================================================
-% PANEL (b): REGIONAL MEAN SNOW ACCUMULATION
-% =========================================================
-
-ax2 = nexttile(tl,2);
+ax2 = nexttile(tl,1);
 
 hold(ax2,'on');
 box(ax2,'on');
@@ -746,14 +211,14 @@ title(ax2, ...
 
 legend(ax2,hLocal, ...
     'Location','northwest', ...
-    'FontSize',8, ...
+    'FontSize',9, ...
     'Box','off');
 
 % =========================================================
-% PANEL (c): NOMINAL 30-M COVERAGE
+% PANEL (b): NOMINAL 30-M COVERAGE
 % =========================================================
 
-ax3 = nexttile(tl,3);
+ax3 = nexttile(tl,2);
 
 hold(ax3,'on');
 box(ax3,'on');
@@ -790,14 +255,14 @@ legend(ax3,[ha(:);hTotal], ...
      'SYI', ...
      'All ridges'}, ...
     'Location','northwest', ...
-    'FontSize',8, ...
+    'FontSize',9, ...
     'Box','off');
 
 % =========================================================
-% PANEL (d): REGIONAL-EQUIVALENT SNOW
+% PANEL (c): REGIONAL-EQUIVALENT SNOW
 % =========================================================
 
-ax4 = nexttile(tl,4);
+ax4 = nexttile(tl,3);
 
 hold(ax4,'on');
 box(ax4,'on');
@@ -822,19 +287,32 @@ ylabel(ax4, ...
     'Regional-equivalent accumulation (cm)');
 
 title(ax4, ...
-    'Regional-equivalent snow accumulation', ...
+    'Regional-equivalent accumulation', ...
     'FontWeight','normal');
 
-% =========================================================
+
+% PANEL (d): reconstructed snow depth
+ax1 = nexttile(tl,4);
+hold(ax1,'on');
+box(ax1,'on');
+p1 = plot(ax1,scan,ridgeDepth,'-','Color',cBlue,'LineWidth',1.6);
+p2 = plot(ax1,scan,background,'-','Color',cOrange,'LineWidth',1.6);
+p3 = plot(ax1,scan,accumulation,'--','Color',cGray,'LineWidth',1.6);
+
+ylim(ax1,[0 40]);
+ylabel(ax1,'Snow depth / accumulation (cm)');
+title(ax1,'Reconstructed snow depth','FontWeight','normal');
+legend(ax1,[p1,p2,p3],{'Ridge snow depth','Non-ridge snow depth (IMB)','Ridge accumulation (ALS)'}, ...
+    'Location','northwest','Box','off','FontSize',9);
+
 % COMMON MANUSCRIPT FORMATTING
 % =========================================================
 
-axesAll = [ax1 ax2 ax3 ax4];
+axesAll = [ax2 ax3 ax4 ax1];
 
 for ax = axesAll
 
     set(ax, ...
-        'FontName','Arial', ...
         'FontSize',9, ...
         'TickDir','in', ...
         'TickLength',[0.012 0.012], ...
@@ -850,21 +328,31 @@ monthTicks = ...
     datetime(2019,10,1): ...
     calmonths(1):datetime(2020,5,1);
 
-for ax = [ax2 ax3 ax4]
+for ax = axesAll
 
     ax.XTick = monthTicks;
-
-    xtickformat(ax,'MMM');
+    ax.XTickLabel = cellstr(datestr(monthTicks,'mmm'));
+    ax.XAxis.SecondaryLabel.Visible = 'off';
 
     xlim(ax, ...
         [datetime(2019,10,1) ...
-         datetime(2020,5,15)]);
+         scan(end)+days(6)]);
 
 end
 
+xlabel(ax1,'Date');
 xlabel(ax2,'Date');
 xlabel(ax3,'Date');
 xlabel(ax4,'Date');
+
+for ax = axesAll
+    ax.YLabel.FontSize = 10;
+    ax.XLabel.FontSize = 10;
+    ax.Title.FontSize = 11;
+end
+
+ylim(ax2,[0 27]);
+yticks(ax2,0:5:25);
 
 ax3.YLim = [0 max( ...
     30,ceil(max(100*frac_tot_sup)/5)*5)];
@@ -880,41 +368,18 @@ for j = 1:4
     text(axesAll(j), ...
         -0.11,1.04,letters{j}, ...
         'Units','normalized', ...
-        'FontSize',9, ...
+        'FontSize',10, ...
         'Clipping','off', ...
         'HorizontalAlignment','left', ...
         'VerticalAlignment','bottom');
 
 end
 
-% =========================================================
-% SAVE FIGURE
-% =========================================================
 
-exportgraphics( ...
-    fig,figureFile, ...
-    'Resolution',300, ...
-    'BackgroundColor','white');
-
-fprintf('\n====================================================\n');
-fprintf('A18 - FIGURE 6 COMPLETED\n');
-fprintf('====================================================\n');
-
-fprintf('Tracked ridge profiles: %d\n',numel(ids));
-
-fprintf('FYI initial H <1 m:  %d\n',counts(1));
-fprintf('FYI initial H >=1 m: %d\n',counts(2));
-fprintf('SYI:                 %d\n',counts(3));
-
-fprintf('\nRegional May 2020:\n');
-
-fprintf('  Snow:     %.2f cm\n', ...
-    snow_mean_all_sup(end));
-
-fprintf('  Coverage: %.1f %%\n', ...
-    100*frac_tot_sup(end));
-
-fprintf('  Equivalent: %.2f cm\n', ...
-    E_tot_sup(end));
-
-fprintf('\nSaved figure:\n%s\n',figureFile);
+exportgraphics(fig,figureFile,'Resolution',300,'BackgroundColor','white');
+fprintf('Saved: %s\n',figureFile);
+fprintf('May ridge-neighborhood snow depth: %.2f cm\n',ridgeDepth(end));
+fprintf('May non-ridge snow depth (IMB): %.2f cm\n',background(end));
+fprintf('May local ridge minus non-ridge depth: %.2f cm\n',localEnhancement(end));
+fprintf('May ridge-neighborhood snow-volume share: %.1f%%\n',100*fSnowRidge(end));
+fprintf('May nominal ridge-neighborhood area fraction: %.1f%%\n',100*fRidge(end));

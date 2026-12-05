@@ -97,9 +97,12 @@ referenceBeta = [-15.5874; 7.7576; 2.7558];
 A = load(trackedFile,'CorrectedObservations');
 T = A.CorrectedObservations;
 
-A = load(modelFile,'Predictions');
+A = load(modelFile,'Predictions','ModelResults');
 P = A.Predictions;
+modelBeta = A.ModelResults.CorrectedCoefficients(:);
 
+assert(numel(modelBeta)==3 && all(isfinite(modelBeta)), ...
+    'Invalid fitted coefficients in A11 model results.');
 A = load(regionalFile, ...
     'CorrectedCrossings','RegionalSummary');
 
@@ -125,11 +128,6 @@ assert(height(T)==385 && height(P)==385, ...
 %
 % No model fitting is performed here.
 % =========================================================
-
-modelBeta = [ ...
-    -15.587402; ...
-      7.757585; ...
-      2.755804];
 
 fprintf('\n====================================================\n');
 fprintf('A17 - REGIONAL SNOW ACCUMULATION\n');

@@ -67,9 +67,23 @@ for k = 1:size(steps,1)
     for j = 1:numel(outputs)
         outputPath = fullfile(processedDir,outputs{j});
         if ~fileIsNonempty(outputPath)
-            missing{end+1,1} = outputs{j}; %#ok<AGROW>
+            missing{end+1,1} = outputs{j};
         end
     end
+
+    % Check compatibility with the updated monthly KuLa processing.
+if strcmp(stepName,'b04_snow_depth') && isempty(missing)
+    try
+        K = load(fullfile(processedDir,outputs{1}),'SnowFig');
+        if ~isfield(K,'SnowFig') || ...
+                ~all(isfield(K.SnowFig, ...
+                {'kulaMonthlyDates','kulaMonthlyCm','kulaSource'}))
+            missing = outputs(:);
+        end
+    catch
+        missing = outputs(:);
+    end
+end
 
     if ~rebuildProcessed && isempty(missing)
         fprintf('[SKIP %d/%d] %s: all outputs exist\n', ...

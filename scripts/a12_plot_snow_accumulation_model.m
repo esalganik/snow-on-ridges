@@ -2,17 +2,20 @@
 % =========================================================
 % A12 - FIGURE 5: TRACKED-RIDGE SNOW ACCUMULATION
 %
-% Three-panel analysis of tracked-ridge snow accumulation:
+% Four-panel analysis of tracked-ridge snow accumulation:
 %
-% (a) Seasonal snow accumulation evolution
-% (b) Snow accumulation since ridge reference scan
-% (c) Sail width versus height, colored by snow
+% (a) Spatial snow anomaly (former Figure 7a)
+% (b) Seasonal snow accumulation evolution
+% (c) Snow accumulation since ridge reference scan
+% (d) Sail width versus height, colored by snow
 %
-% Uses ONLY reproduced A11 results.
-% No model refitting or recalculation of ridge statistics.
+% Uses original A18 profile selection and ridge bootstrap for (a).
+% Uses reproduced A11 results for (b-d); no model refitting.
 %
 % INPUT:
 %   processed/snow_model_results.mat
+%   processed/ridge_width_corrected.mat
+%   processed/ridge_statistics/R*_statistics.mat
 %
 % OUTPUT:
 %   figures/Fig5_43_ridges.png
@@ -178,23 +181,26 @@ snowColorLimits = prctile(snow,[2 98]);
 fig = figure( ...
     'Color','w', ...
     'Units','inches', ...
-    'Position',[0.5 3 12.5 4]);
+    'Position',[0.5 1 11 8]);
+
+ax0 = axes('Parent',fig);
+plotSpatialAnomaly(ax0,projectDir);
 
 ax1 = axes('Parent',fig);
 ax2 = axes('Parent',fig);
 ax3 = axes('Parent',fig);
 
-annotation(fig,'textbox', ...
-    [0.25 0.947 0.50 0.035], ...
-    'String',sprintf( ...
-    '%d tracked ridges | %d observations',nR,n), ...
-    'EdgeColor','none', ...
-    'HorizontalAlignment','center', ...
-    'FontSize',10, ...
-    'FontWeight','normal');
+% annotation(fig,'textbox', ...
+%     [0.25 0.965 0.50 0.028], ...
+%     'String',sprintf( ...
+%     '%d tracked ridges | %d observations',nR,n), ...
+%     'EdgeColor','none', ...
+%     'HorizontalAlignment','center', ...
+%     'FontSize',10, ...
+%     'FontWeight','normal');
 
 % =========================================================
-% PANEL A - SEASONAL EVOLUTION
+% PANEL B - SEASONAL EVOLUTION
 % =========================================================
 
 hold(ax1,'on');
@@ -228,7 +234,7 @@ legend(ax1, ...
      'Observed mean', ...
      'LORO prediction'}, ...
     'Location','northwest', ...
-    'FontSize',9, ...
+    'FontSize',10, ...
     'Box','off');
 
 xlim(ax1,datenum([dateStart dateEnd]));
@@ -247,7 +253,7 @@ xlabel(ax1,'Date');
 ylabel(ax1,'Snow accumulation (cm)');
 
 % =========================================================
-% PANEL B - EVOLUTION SINCE RIDGE REFERENCE
+% PANEL C - EVOLUTION SINCE RIDGE REFERENCE
 % =========================================================
 
 hold(ax2,'on');
@@ -284,13 +290,17 @@ ylabel(ax2,'Snow accumulation (cm)');
 title(ax2,'Evolution since reference', ...
     'FontWeight','normal');
 
+cb0 = colorbar(ax1,'eastoutside');
+cb0.Label.String = 'Sail width / height';
+cb0.FontSize = 9;
+
 cb1 = colorbar(ax2,'eastoutside');
 
 cb1.Label.String = 'Sail width / height';
 cb1.FontSize = 9;
 
 % =========================================================
-% PANEL C - SAIL GEOMETRY
+% PANEL D - SAIL GEOMETRY
 % =========================================================
 
 hold(ax3,'on');
@@ -389,7 +399,7 @@ text( ...
     'Units','normalized', ...
     'HorizontalAlignment','right', ...
     'VerticalAlignment','bottom', ...
-    'FontSize',8, ...
+    'FontSize',10, ...
     'Margin',2);
 
 % =========================================================
@@ -422,9 +432,9 @@ ylim(ax2,snowLimits);
 % COMMON FORMATTING
 % =========================================================
 
-for ax = [ax1 ax2 ax3]
+for ax = [ax0 ax1 ax2 ax3]
 
-    grid(ax,'on');
+    grid(ax,'off');
 
     set(ax, ...
         'FontSize',10, ...
@@ -436,118 +446,38 @@ for ax = [ax1 ax2 ax3]
 end
 
 % =========================================================
-% ORIGINAL A41 PARAMETRIC LAYOUT
+% TWO-BY-TWO LAYOUT
 % =========================================================
-
-layout.leftMargin       = 0.060;
-layout.rightMargin      = 0.079;
-layout.bottomMargin     = 0.190;
-layout.topMargin        = 0.145;
-
-layout.panelGap         = 0.058;
-layout.afterColorbarGap = 0.075;
-
-layout.colorbarGap      = 0.010;
-layout.colorbarWidth    = 0.010;
-
-layout.panelWeights = [1.00 0.89 0.75];
-
-freeWidth = ...
-    1-layout.leftMargin-layout.rightMargin ...
-    -layout.panelGap-layout.afterColorbarGap ...
-    -2*layout.colorbarGap ...
-    -2*layout.colorbarWidth;
-
-assert(freeWidth>0, ...
-    'Invalid figure layout dimensions.');
-
-panelWidths = ...
-    freeWidth*layout.panelWeights/ ...
-    sum(layout.panelWeights);
-
-panelBottom = layout.bottomMargin;
-
-panelHeight = ...
-    1-layout.bottomMargin-layout.topMargin;
-
-x1 = layout.leftMargin;
-
-x2 = x1+panelWidths(1)+layout.panelGap;
-
-xCB1 = ...
-    x2+panelWidths(2)+layout.colorbarGap;
-
-x3 = ...
-    xCB1+layout.colorbarWidth+ ...
-    layout.afterColorbarGap;
-
-xCB2 = ...
-    x3+panelWidths(3)+layout.colorbarGap;
-
-pos1 = [ ...
-    x1 panelBottom panelWidths(1) panelHeight];
-
-pos2 = [ ...
-    x2 panelBottom panelWidths(2) panelHeight];
-
-pos3 = [ ...
-    x3 panelBottom panelWidths(3) panelHeight];
-
-posCB1 = [ ...
-    xCB1 panelBottom ...
-    layout.colorbarWidth panelHeight];
-
-posCB2 = [ ...
-    xCB2 panelBottom ...
-    layout.colorbarWidth panelHeight];
-
-% Apply colorbar positions before restoring axes.
+% Equal plot widths, with tighter spacing between panels.
+% Positions are normalized to the figure.
+xL = 0.080; xR = 0.535;
+yTop = 0.570; yBottom = 0.105;
+w = 0.340; h = 0.360;
+cbGap = 0.010; cbW = 0.014;
 
 drawnow;
-
-set( ...
-    [ax1 ax2 ax3], ...
-    'Units','normalized', ...
+set([ax0 ax1 ax2 ax3],'Units','normalized', ...
     'PositionConstraint','innerposition');
-
-set( ...
-    [cb1 cb2], ...
-    'Units','normalized');
-
-cb1.Position = posCB1;
-cb2.Position = posCB2;
-
-ax1.Position = pos1;
-ax2.Position = pos2;
-ax3.Position = pos3;
+set([cb0 cb1 cb2],'Units','normalized');
+cb0.Position = [xR+w+cbGap yTop cbW h];
+cb1.Position = [xL+w+cbGap yBottom cbW h];
+cb2.Position = [xR+w+cbGap yBottom cbW h];
+ax0.Position = [xL yTop w h];
+ax1.Position = [xR yTop w h];
+ax2.Position = [xL yBottom w h];
+ax3.Position = [xR yBottom w h];
 
 % =========================================================
 % PANEL LABELS
 % =========================================================
-
-labelX = -0.125;
-labelY = 1.02;
-
-text(ax1,labelX,labelY,'(a)', ...
-    'Units','normalized', ...
-    'FontSize',9, ...
-    'HorizontalAlignment','left', ...
-    'VerticalAlignment','bottom', ...
-    'Clipping','off');
-
-text(ax2,labelX,labelY,'(b)', ...
-    'Units','normalized', ...
-    'FontSize',9, ...
-    'HorizontalAlignment','left', ...
-    'VerticalAlignment','bottom', ...
-    'Clipping','off');
-
-text(ax3,labelX,labelY,'(c)', ...
-    'Units','normalized', ...
-    'FontSize',9, ...
-    'HorizontalAlignment','left', ...
-    'VerticalAlignment','bottom', ...
-    'Clipping','off');
+axesAll = [ax0 ax1 ax2 ax3];
+letters = {'(a)','(b)','(c)','(d)'};
+for j = 1:4
+    text(axesAll(j),-0.125,1.02,letters{j}, ...
+        'Units','normalized','FontSize',10, ...
+        'HorizontalAlignment','left', ...
+        'VerticalAlignment','bottom','Clipping','off');
+end
 
 % =========================================================
 % SAVE FIGURE
@@ -573,4 +503,569 @@ fprintf('Combined CV R2:      %.4f\n',CVR2(3));
 
 fprintf('\nFigure saved:\n%s\n',outputFile);
 
-fprintf('\nNo models refitted.\n');
+fprintf('\nNo models refitted. Spatial bootstrap reproduced from A18.\n');
+
+% =========================================================
+% SPATIAL ANOMALIES (original A18 panel a)
+% =========================================================
+function plotSpatialAnomaly(ax,projectDir)
+processedDir = fullfile(projectDir,'processed');
+ridgeDir = fullfile(processedDir,'ridge_statistics');
+trackedFile = fullfile(processedDir,'ridge_width_corrected.mat');
+assert(isfile(trackedFile),'Missing A10 tracked-ridge dataset.');
+assert(isfolder(ridgeDir),'Missing A06 ridge statistics folder.');
+
+initialHeightThreshold_m = 1.0;
+
+profileStep_m = 0.5;
+
+profileX_m = (-50:profileStep_m:50)';
+
+backgroundRange_m = [40 50];
+
+minimumProfileCoverage = 0.995;
+
+bootstrapN = 1000;
+
+randomSeed = 60;
+
+showX_m = [-25 25];
+
+% Original color scheme
+blue   = [0.16 0.46 0.74];
+orange = [0.83 0.42 0.23];
+green  = [0.26 0.55 0.34];
+
+dark = [0.10 0.10 0.10];
+
+groupColors = [blue;orange;green];
+groupLineStyles = {'-','--','-.'};
+
+groupLabels = { ...
+    'FYI, initial H < 1 m', ...
+    'FYI, initial H \geq 1 m', ...
+    'SYI'};
+
+
+% =========================================================
+% LOAD A10 TRACKED RIDGES
+% =========================================================
+
+B = load(trackedFile,'CorrectedObservations');
+
+assert(isfield(B,'CorrectedObservations'), ...
+    'Missing CorrectedObservations.');
+
+T = B.CorrectedObservations;
+
+requiredT = { ...
+    'RidgeID', ...
+    'ScanIndex', ...
+    'IceType', ...
+    'H_A35_m', ...
+    'QCpass', ...
+    'Snow30_cm'};
+
+assert(all(ismember( ...
+    requiredT,T.Properties.VariableNames)), ...
+    'A10 tracked table lacks required variables.');
+
+% Accept the reproduced A10 DateNum schema.
+if ismember('DateNum',T.Properties.VariableNames)
+
+    if isdatetime(T.DateNum)
+
+        obsDate = T.DateNum;
+
+    else
+
+        obsDate = datetime( ...
+            double(T.DateNum), ...
+            'ConvertFrom','datenum');
+
+    end
+
+elseif ismember('Date',T.Properties.VariableNames)
+
+    if isdatetime(T.Date)
+
+        obsDate = T.Date;
+
+    else
+
+        obsDate = datetime( ...
+            double(T.Date), ...
+            'ConvertFrom','datenum');
+
+    end
+
+else
+
+    error('A10 lacks DateNum or Date.');
+
+end
+
+T.ObservationDate = dateshift(obsDate,'start','day');
+
+% Convert RidgeID robustly from numeric or "R23" format.
+ridgeText = string(T.RidgeID);
+
+ridgeNumber = nan(height(T),1);
+
+for j = 1:height(T)
+
+    label = char(strtrim(ridgeText(j)));
+
+    if ~isempty(label) && ...
+       (label(1)=='R' || label(1)=='r')
+
+        label = label(2:end);
+
+    end
+
+    ridgeNumber(j) = str2double(label);
+
+end
+
+assert(all(isfinite(ridgeNumber)), ...
+    'Could not interpret one or more ridge IDs.');
+
+T.RidgeNumber = ridgeNumber;
+
+% Original A60 QC cohort.
+valid = ...
+    logical(T.QCpass) & ...
+    isfinite(double(T.H_A35_m)) & ...
+    isfinite(double(T.Snow30_cm)) & ...
+    ~isnat(T.ObservationDate);
+
+T = T(valid,:);
+
+T = sortrows(T, ...
+    {'RidgeNumber','ObservationDate'});
+
+ids = unique(T.RidgeNumber);
+
+nr = numel(ids);
+
+fprintf('QC observations: %d\n',height(T));
+fprintf('Physical ridges: %d\n',nr);
+
+assert(nr==43, ...
+    'Expected the 43-ridge tracking cohort.');
+
+% =========================================================
+% SPATIAL PROFILE SETTINGS
+% =========================================================
+
+x = profileX_m;
+
+nx = numel(x);
+
+bg = ...
+    abs(x)>=backgroundRange_m(1) & ...
+    abs(x)<=backgroundRange_m(2);
+
+bgLeft = ...
+    x>=-backgroundRange_m(2) & ...
+    x<=-backgroundRange_m(1);
+
+bgRight = ...
+    x>=backgroundRange_m(1) & ...
+    x<=backgroundRange_m(2);
+
+% One selected actual snow profile per physical ridge.
+P = nan(nx,nr);
+
+group = nan(1,nr);
+
+Nscans = zeros(1,nr);
+
+selectedDate = NaT(1,nr);
+
+background = nan(1,nr);
+backgroundLeft = nan(1,nr);
+backgroundRight = nan(1,nr);
+
+% =========================================================
+% RECONSTRUCT ORIGINAL A60 PEAK-SCAN PROFILES
+%
+% For each tracked ridge:
+%
+% 1. Read its A06 hydrostatic snow profile.
+% 2. Match rows to A10 scan indices.
+% 3. Interpolate onto -50:0.5:50 m.
+% 4. Reject incomplete profiles.
+% 5. Select the actual scan having the maximum
+%    A10 Snow30_cm.
+% 6. Subtract its own outer reference |x|=40-50 m.
+%
+% No pointwise maximum over multiple dates.
+% =========================================================
+
+for ir = 1:nr
+
+    id = ids(ir);
+
+    rr = T(T.RidgeNumber==id,:);
+
+    ridgeFile = fullfile( ...
+        ridgeDir, ...
+        sprintf('R%d_statistics.mat',id));
+
+    if ~isfile(ridgeFile)
+
+        warning('R%d statistics file missing.',id);
+        continue
+
+    end
+
+    S = load( ...
+        ridgeFile,'hydro_profile','profile_limits');
+
+    if ~isfield(S,'hydro_profile') || ...
+       ~isfield(S,'profile_limits')
+
+        warning('R%d lacks required spatial profiles.',id);
+        continue
+
+    end
+
+    h = double(S.hydro_profile);
+
+    limits = double(S.profile_limits(:));
+
+    if numel(limits)<2 || size(h,2)<3
+
+        warning('R%d has invalid profile geometry.',id);
+        continue
+
+    end
+
+    xn = linspace( ...
+        limits(1),limits(2),size(h,2))';
+
+    if any(diff(xn)<=0) || ...
+       xn(1)>x(1) || xn(end)<x(end)
+
+        warning('R%d insufficient profile range.',id);
+        continue
+
+    end
+
+    k = double(rr.ScanIndex(:));
+
+    validK = ...
+        isfinite(k) & ...
+        k==fix(k) & ...
+        k>=1 & ...
+        k<=size(h,1);
+
+    rr = rr(validK,:);
+
+    k = k(validK);
+
+    if isempty(k)
+        continue
+    end
+
+    Q = nan(nx,numel(k));
+
+    for j = 1:numel(k)
+
+        profile = h(k(j),:)';
+
+        good = ...
+            isfinite(profile) & isfinite(xn);
+
+        if nnz(good)>2
+
+            Q(:,j) = ...
+                interp1( ...
+                xn(good), ...
+                profile(good), ...
+                x,'linear',NaN)*100;
+
+        end
+
+    end
+
+    % Require at least 99.5% spatial coverage,
+    % following original A60 settings.
+    complete = ...
+        mean(isfinite(Q),1)>=minimumProfileCoverage;
+
+    rr = rr(complete,:);
+
+    Q = Q(:,complete);
+
+    if isempty(Q)
+        continue
+    end
+
+    % -----------------------------------------------------
+    % Select the actual observation with maximum
+    % measured/ALS-derived 30-m snow accumulation.
+    % -----------------------------------------------------
+
+    [~,best] = max(double(rr.Snow30_cm));
+
+    profile = Q(:,best);
+
+    selectedDate(ir) = rr.ObservationDate(best);
+
+    if any(~isfinite(profile))
+        continue
+    end
+
+    P(:,ir) = profile;
+
+    Nscans(ir) = size(Q,2);
+
+    % -----------------------------------------------------
+    % Ice-type groups using INITIAL tracked sail height.
+    % -----------------------------------------------------
+
+    ice = string(rr.IceType(1));
+
+    if any(string(rr.IceType)~=ice)
+
+        P(:,ir) = NaN;
+        continue
+
+    end
+
+    if ice=="SYI"
+
+        group(ir) = 3;
+
+    elseif ice=="FYI"
+
+        if double(rr.H_A35_m(1)) < ...
+                initialHeightThreshold_m
+
+            group(ir) = 1;
+
+        else
+
+            group(ir) = 2;
+
+        end
+
+    else
+
+        P(:,ir) = NaN;
+        continue
+
+    end
+
+    % -----------------------------------------------------
+    % Outer reference is from the SAME ridge profile.
+    % It is not an independent level-ice observation.
+    % -----------------------------------------------------
+
+    background(ir) = mean(profile(bg));
+
+    backgroundLeft(ir) = mean(profile(bgLeft));
+
+    backgroundRight(ir) = mean(profile(bgRight));
+
+end
+
+% =========================================================
+% KEEP COMPLETE RIDGE PROFILES
+% =========================================================
+
+ok = ...
+    all(isfinite(P),1) & ...
+    isfinite(group) & ...
+    isfinite(background);
+
+P = P(:,ok);
+
+group = group(ok);
+
+background = background(ok);
+
+backgroundLeft = backgroundLeft(ok);
+backgroundRight = backgroundRight(ok);
+
+ids = ids(ok);
+
+Nscans = Nscans(ok);
+
+selectedDate = selectedDate(ok);
+
+assert(~isempty(ids), ...
+    'No complete ridge profiles reconstructed.');
+
+fprintf('\nComplete ridge profiles: %d\n',numel(ids));
+
+% =========================================================
+% ORIGINAL A60 INDEPENDENT-RIDGE BOOTSTRAP
+%
+% One physical ridge is the sampling unit.
+% Same fixed seed and number of bootstrap repetitions.
+% =========================================================
+
+previousRNG = rng;
+restoreRNG = onCleanup(@() rng(previousRNG)); %#ok<NASGU>
+rng(randomSeed);
+
+ng = 3;
+
+mu = nan(nx,ng);
+low = nan(nx,ng);
+high = nan(nx,ng);
+
+anom = nan(nx,ng);
+alo = nan(nx,ng);
+ahi = nan(nx,ng);
+
+Bmean = nan(1,ng);
+Blow = nan(1,ng);
+Bhigh = nan(1,ng);
+
+counts = zeros(1,ng);
+
+fprintf('\n====================================================\n');
+fprintf('A60 - BOOTSTRAPPED SNOW ANOMALIES\n');
+fprintf('====================================================\n');
+
+for g = 1:ng
+
+    q = group==g;
+
+    Y = P(:,q);
+
+    b = background(q);
+
+    n = size(Y,2);
+
+    counts(g) = n;
+
+    assert(n>=2, ...
+        'Insufficient complete ridges in group %d.',g);
+
+    % Subtract each ridge's own outer reference.
+    D = Y-b;
+
+    mu(:,g) = mean(Y,2);
+
+    anom(:,g) = mean(D,2);
+
+    Bmean(g) = mean(b);
+
+    boots = nan(nx,bootstrapN);
+
+    bootsA = nan(nx,bootstrapN);
+
+    bootsB = nan(1,bootstrapN);
+
+    for ib = 1:bootstrapN
+
+        take = randi(n,[1 n]);
+
+        boots(:,ib) = mean(Y(:,take),2);
+
+        bootsA(:,ib) = mean(D(:,take),2);
+
+        bootsB(ib) = mean(b(take));
+
+    end
+
+    low(:,g) = prctile( ...
+        boots,2.5,2);
+
+    high(:,g) = prctile( ...
+        boots,97.5,2);
+
+    alo(:,g) = prctile( ...
+        bootsA,2.5,2);
+
+    ahi(:,g) = prctile( ...
+        bootsA,97.5,2);
+
+    Blow(g) = prctile(bootsB,2.5);
+
+    Bhigh(g) = prctile(bootsB,97.5);
+
+    fprintf('%s\n',groupLabels{g});
+
+    fprintf('  N = %d ridges\n',n);
+
+    fprintf( ...
+        '  Outer reference = %.2f cm [%.2f, %.2f]\n', ...
+        Bmean(g),Blow(g),Bhigh(g));
+
+    [peak,idx] = max(anom(:,g));
+
+    fprintf( ...
+        '  Peak anomaly = %.2f cm at %+g m\n', ...
+        peak,x(idx));
+
+end
+
+
+hold(ax,'on');
+box(ax,'on');
+
+hProfile = gobjects(1,3);
+
+for g = 1:3
+
+    c = groupColors(g,:);
+
+    patch(ax, ...
+        [x;flipud(x)], ...
+        [alo(:,g);flipud(ahi(:,g))], ...
+        c, ...
+        'FaceAlpha',0.10, ...
+        'EdgeColor','none', ...
+        'HandleVisibility','off');
+
+    hProfile(g) = plot( ...
+        ax,x,anom(:,g),groupLineStyles{g}, ...
+        'Color',c, ...
+        'LineWidth',1.7, ...
+        'DisplayName',sprintf( ...
+        '%s (n=%d)', ...
+        groupLabels{g},counts(g)));
+
+end
+
+yline(ax,0,'-', ...
+    'Color',[0.6 0.6 0.6], ...
+    'LineWidth',0.7, ...
+    'HandleVisibility','off');
+
+xline(ax,-15,':', ...
+    'Color',[0.65 0.65 0.65], ...
+    'HandleVisibility','off');
+
+xline(ax,15,':', ...
+    'Color',[0.65 0.65 0.65], ...
+    'HandleVisibility','off');
+
+xlim(ax,showX_m);
+
+ax.XTick = -20:10:20;
+
+ylim(ax,[-15 75]);
+
+ylabel(ax,'Snow anomaly (cm)');
+
+xlabel(ax,'Distance from crest (m)');
+
+title(ax, ...
+    'Snow accumulation relative to background', ...
+    'FontWeight','normal');
+
+legend(ax,hProfile, ...
+    'Location','northwest', ...
+    'FontSize',10, ...
+    'Box','off');
+
+
+set(ax,'XGrid','off','YGrid','off');
+end

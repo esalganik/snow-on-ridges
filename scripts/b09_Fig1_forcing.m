@@ -324,9 +324,9 @@ plot(noZone(CS2.Date),CS2.IceThickness_m,'-o','Color',blue, ...
 plot(dailyDates,imbIceMean,'-','Color',black, ...
     'LineWidth',2,'DisplayName','IMBs');
 ylabel('Ice thickness (m)')
-set(gca,'YDir','reverse')
+set(gca,'YDir','normal')
 ylim([0 3.5])
-legend('Location','southwest','Box','off')
+legend('Location','northwest','Box','off')
 
 % =========================================================
 % COMMON FORMATTING

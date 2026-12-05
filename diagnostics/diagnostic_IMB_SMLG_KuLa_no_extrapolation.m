@@ -1,5 +1,6 @@
 % DIAGNOSTIC: IMB / SnowModel-LG / KuLa / tracked crest lowering
-% Based on existing b03/b04 (IMB), a08 (crest freeboard), a10 (Fig. 4 population).
+% Based on existing B03/B04 (snow), A06 (crest freeboard), A10 (Figure 5 population).
+% Run after run_all; no separate A08 intermediate dataset is required.
 clear;
 root = fileparts(fileparts(mfilename('fullpath')));
 proc = fullfile(root,'processed');
@@ -80,17 +81,16 @@ if isfinite(chain(end))
 end
 
 % =========================================================
-% SAME-PERIOD SNOWMODEL-LG / KuLa COMPARISON FROM FIGURE 1
+% SAME-PERIOD SNOWMODEL-LG / KuLa COMPARISON FROM FIGURE 2
 % =========================================================
-% These are the EXACT values of the already prepared Figure 1 curves.
-% b04_snow_depth.m stores Gaussian display-smoothed SMLG (sigma = 4 d)
-% and KuLa (sigma = 5 d). Do not mistake this diagnostic for a fresh
-% reprocessing of the raw model or KuLa input NetCDF data.
+% These are the EXACT values of the already prepared Figure 2 curves.
+% B04 stores display-smoothed SnowModel-LG values and unsmoothed
+% monthly KuLa observations sampled along the MOSAiC drift trajectory.
 % KuLa values after the last supported date are NEVER used.
 % Monthly product anchors are reported without any new extrapolation.
 figureSnowFile=fullfile(proc,'A53_snow_depth_for_environmental_figure.mat');
 assert(isfile(figureSnowFile), ...
-    ['Missing Figure 1 snow cache: %s\n' ...
+    ['Missing Figure 2 snow cache: %s\n' ...
      'Run existing b04_snow_depth.m in its normal workflow first.'], ...
      figureSnowFile);
 F=load(figureSnowFile,'SnowFig');
@@ -99,35 +99,35 @@ G=F.SnowFig;
 required={'modelDates','studyDates','merraCm','eraCm', ...
           'kulaCm','kulaEstimated'};
 assert(all(isfield(G,required)), ...
-    'Figure 1 snow cache is missing expected fields.');
+    'Figure 2 snow cache is missing expected fields.');
 modelTime=G.modelDates(:);studyTime=G.studyDates(:);
 if isempty(modelTime.TimeZone),modelTime.TimeZone='UTC';end
 if isempty(studyTime.TimeZone),studyTime.TimeZone='UTC';end
 refIdxModel=find(modelTime==ref,1);
 assert(~isempty(refIdxModel), ...
-    '10 Oct model reference missing from the Figure 1 cache.');
+    '10 Oct model reference missing from the Figure 2 cache.');
 merra=double(G.merraCm(:));era=double(G.eraCm(:));
 kula=double(G.kulaCm(:));kulaHeld=logical(G.kulaEstimated(:));
 assert(numel(merra)==numel(modelTime) && ...
        numel(era)==numel(modelTime) && ...
        numel(kula)==numel(studyTime) && ...
        numel(kulaHeld)==numel(studyTime), ...
-       'Figure 1 snow cache lengths do not agree.');
+       'Figure 2 snow cache lengths do not agree.');
 
 fprintf('\n========================================================\n');
 fprintf('2. SNOWMODEL-LG SAME-DATE COMPARISON / KuLa SUPPORTED PERIOD\n');
 fprintf('========================================================\n');
-fprintf('Figure 1 cache: A53_snow_depth_for_environmental_figure.mat\n');
+fprintf('Figure 2 cache: A53_snow_depth_for_environmental_figure.mat\n');
 fprintf('Reference: 10-Oct-2019 (change from absolute snow depth)\n');
-fprintf('SnowModel-LG: MERRA-2 and ERA5; Figure 1 plotted curves.\n');
-fprintf('KuLa: seasonal climatology, not a MOSAiC-year measurement.\n');
+fprintf('SnowModel-LG: MERRA-2 and ERA5; Figure 2 plotted curves.\n');
+fprintf('KuLa: actual October 2019-April 2020 monthly observations.\n');
 fprintf('All changes below are snow-depth differences in cm.\n\n');
 fprintf('%-12s %12s %12s %s\n', ...
     'End date','MERRA-2','ERA5','KuLa');
 for d=[april;endALS]'
     iM=find(modelTime==d,1);
     assert(~isempty(iM), ...
-        'Figure 1 cache missing model date %s.',datestr(d));
+        'Figure 2 cache missing model date %s.',datestr(d));
     deltaM=merra(iM)-merra(refIdxModel);
     deltaE=era(iM)-era(refIdxModel);
     fprintf('%-12s %+12.3f %+12.3f %s\n', ...
@@ -135,73 +135,71 @@ for d=[april;endALS]'
         'KuLa reported separately below');
 end
 
-% KuLa: first and last SUPPORTED values only. No extrapolation,
-% constant-tail values, regression, or inferred May observations.
-% The existing A53 cache contains daily values calculated by b04
-% from spatially averaged monthly KuLa climatology. The Oct-15 and
-% Apr-15 dates are the monthly time anchors; selecting these
-% endpoints does not perform any additional temporal interpolation.
-validKuLa=isfinite(kula) & ~kulaHeld;
-assert(any(validKuLa),'No supported KuLa values in Figure 1 cache.');
-firstK=find(validKuLa,1,'first');
-lastK=find(validKuLa,1,'last');
-assert(firstK<lastK,'Too few supported KuLa values.');
-fprintf('\nKuLa (SUPPORTED endpoints only; no May extension)\n');
-fprintf('First supported date: %s | depth: %.3f cm\n', ...
-    datestr(studyTime(firstK),'dd-mmm-yyyy'),kula(firstK));
-fprintf('Last supported date:  %s | depth: %.3f cm\n', ...
-    datestr(studyTime(lastK),'dd-mmm-yyyy'),kula(lastK));
-fprintf('First-to-last supported change: %+.3f cm\n', ...
-    kula(lastK)-kula(firstK));
+% Actual monthly KuLa observations from B04.
+assert(all(isfield(G,{'kulaMonthlyDates','kulaMonthlyCm'})), ...
+    'Run the updated B04 snow-depth processing first.');
 
-% Optional: strictly compare the two monthly product anchor dates.
-% There is no interpolation between dates in this subtraction.
-kuOct=datetime(2019,10,15,'TimeZone','UTC');
-kuApr=datetime(2020,4,15,'TimeZone','UTC');
-iOct=find(studyTime==kuOct & validKuLa,1);
-iApr=find(studyTime==kuApr & validKuLa,1);
-if ~isempty(iOct) && ~isempty(iApr)
-    fprintf('Monthly-anchor dates (15 Oct to 15 Apr): %.3f -> %.3f cm\n', ...
-        kula(iOct),kula(iApr));
-    fprintf('Monthly-anchor difference: %+.3f cm\n', ...
-        kula(iApr)-kula(iOct));
-else
-    fprintf('Monthly-anchor comparison unavailable in cache.\n');
-end
-fprintf(['NOTE: These KuLa numbers use the existing A53 Figure 1 ' ...
-    'display-smoothed curve,\n']);
-fprintf(['      originally constructed from monthly climatology by b04. ' ...
-    'No additional temporal\n']);
-fprintf(['      interpolation or extrapolation is performed here. ' ...
-    'They are NOT raw monthly NetCDF values.\n']);
-fprintf(['      There is NO supported KuLa estimate for 10 May 2020.\n']);
+kuDates = G.kulaMonthlyDates(:);
+kuDepth = double(G.kulaMonthlyCm(:));
+
+assert(numel(kuDates)==7 && numel(kuDepth)==7 && ...
+    all(isfinite(kuDepth)), ...
+    'Expected seven valid monthly KuLa observations.');
+
+fprintf('\nKuLa: actual monthly observations\n');
+fprintf('%s: %.2f cm\n',datestr(kuDates(1),'mmm-yyyy'),kuDepth(1));
+fprintf('%s: %.2f cm\n',datestr(kuDates(end),'mmm-yyyy'),kuDepth(end));
+fprintf('October-April change: %+.2f cm\n',kuDepth(end)-kuDepth(1));
+fprintf('No KuLa observation available for May 2020.\n');
+
 
 fprintf('\n========================================================\n');
 fprintf('3. TRACKED RIDGE CREST LOWERING: FIRST TO LAST QC SCAN\n');
 fprintf('========================================================\n');
 
-f08=fullfile(proc,'tracked_ridge_observations.mat');
+% Use the same A10 QC population as Figure 5 and read the original
+% A06 crest elevations, modal freeboards and dates directly.
 f10=fullfile(proc,'ridge_width_corrected.mat');
-assert(isfile(f08),'Missing a08 output: %s',f08);
-assert(isfile(f10),'Missing a10 output: %s',f10);
-A=load(f08,'TrackedObservations');
+statsDir=fullfile(proc,'ridge_statistics');
+assert(isfile(f10),'Missing A10 output: %s',f10);
 C=load(f10,'CorrectedObservations');
-T=A.TrackedObservations;W=C.CorrectedObservations;
-needT={'RidgeID','ScanIndex','DateNum','QCpass','CrestFreeboard_m', ...
-       'ModalFreeboard_m'};
+W=C.CorrectedObservations;
 needW={'RidgeID','ScanIndex','QCpass','W_min_m','WH_min', ...
        'Snow30_cm'};
-assert(all(ismember(needT,T.Properties.VariableNames)),'a08 table fields missing.');
-assert(all(ismember(needW,W.Properties.VariableNames)),'a10 table fields missing.');
-% Match the Fig. 4 population (a10 QC), not all A08 raw observations.
+assert(all(ismember(needW,W.Properties.VariableNames)),'A10 table fields missing.');
 validW=logical(W.QCpass) & isfinite(W.W_min_m) & W.W_min_m>0 & ...
     isfinite(W.WH_min) & W.WH_min>0 & isfinite(W.Snow30_cm);
 W=W(validW,:);
-keysT=[double(T.RidgeID),double(T.ScanIndex)];
-keysW=[double(W.RidgeID),double(W.ScanIndex)];
-[hit,loc]=ismember(keysW,keysT,'rows');
-assert(all(hit),'One or more a10 ridge-scans missing from a08.');
-T=T(loc,:);
+
+T=W(:,{'RidgeID','ScanIndex'});
+T.DateNum=nan(height(T),1);
+T.QCpass=false(height(T),1);
+T.CrestFreeboard_m=nan(height(T),1);
+T.ModalFreeboard_m=nan(height(T),1);
+fields={'scan_times','use_for_analysis','mean_crest_height','modal_freeboard'};
+ridgeIDs=unique(T.RidgeID);
+for k=1:numel(ridgeIDs)
+    rid=double(ridgeIDs(k));
+    f=fullfile(statsDir,sprintf('R%d_statistics.mat',rid));
+    assert(isfile(f),'Missing A06 output: %s',f);
+    S=load(f,fields{:});
+    assert(all(isfield(S,fields)),'A06 fields missing in %s',f);
+    scanTimes=S.scan_times(:);
+    qc=logical(S.use_for_analysis(:));
+    crest=S.mean_crest_height(:);
+    modal=S.modal_freeboard(:);
+    N=numel(scanTimes);
+    assert(isdatetime(scanTimes) && all([numel(qc),numel(crest),numel(modal)]==N), ...
+        'A06 scan fields inconsistent in %s',f);
+    q=find(T.RidgeID==ridgeIDs(k));
+    idx=double(T.ScanIndex(q));
+    assert(all(isfinite(idx) & idx==fix(idx) & idx>=1 & idx<=N), ...
+        'A10 scan indices do not match A06 in %s',f);
+    T.DateNum(q)=datenum(scanTimes(idx));
+    T.QCpass(q)=qc(idx);
+    T.CrestFreeboard_m(q)=crest(idx);
+    T.ModalFreeboard_m(q)=modal(idx);
+end
 valid=logical(T.QCpass) & isfinite(T.CrestFreeboard_m) & ...
     isfinite(T.ModalFreeboard_m) & isfinite(T.DateNum);
 T=T(valid,:);
