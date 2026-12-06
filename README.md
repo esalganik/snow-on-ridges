@@ -1,13 +1,13 @@
 # Snow on Ridges — Figure Reproducibility
 
-MATLAB code for Figures **1–8** and Appendix Figures **A1–A4** of:
+MATLAB code for Figures **1–8** and Supplementary Figures **S1–S4** of:
 
 **Seasonal snow accumulation around Arctic pressure ridges and its relationship with sail geometry**  
-Manuscript prepared for submission to *The Cryosphere*.
+Manuscript prepared for submission to *Journal of Geophysical Research: Oceans*.
 
 ## Requirements
 
-Tested with **MATLAB R2024a** on Windows 11. Dependency analysis of the repository identified these toolboxes:
+Tested with **MATLAB R2024a**. Dependency analysis of the repository identified these toolboxes:
 
 - Signal Processing Toolbox
 - Mapping Toolbox
@@ -15,13 +15,15 @@ Tested with **MATLAB R2024a** on Windows 11. Dependency analysis of the reposito
 - Statistics and Machine Learning Toolbox
 - Curve Fitting Toolbox
 
-The list includes optional scripts, so individual figure workflows may use fewer toolboxes.
+The list includes optional scripts, so individual figure workflows may use fewer toolboxes. Parallel Computing Toolbox is not required.
 
 ## Repository layout
 
 ```text
 repository/
 ├── README.md
+├── run_all.m                 Reproduce all manuscript figures
+├── check_serial_setup.m      Check required software and ALS inputs
 ├── scripts/                  MATLAB scripts and figure launchers
 ├── diagnostics/              Optional diagnostic and sensitivity analyses
 ├── data/                     Original observational and model datasets
@@ -34,7 +36,7 @@ repository/
 │   ├── Transect ridge/
 │   ├── Transect AR/
 │   └── UMD-RDA_grid/
-├── inputs/                   Supplied MAT files and colormaps
+├── inputs/                   Supplied MAT files, CSV files and colormaps
 ├── processed/                Generated intermediate data
 │   ├── ALS_large_colocated/
 │   └── ALS_whole_scan_modal_freeboard.mat
@@ -45,31 +47,31 @@ The regional ALS preprocessing workflow (A01–A03) generates 15 colocated ALS g
 
 ## Input datasets
 
-See [data/README.md](data/README.md) for dataset download links, required filenames, and directory structure.
+See [data/README.md](data/README.md) for dataset download links, required filenames, and directory structure. ALS NetCDF files can also be stored outside the repository by specifying their directory in `scripts/project_paths.m`.
 
 ## Run the figures
 
 Set the MATLAB Current Folder to the repository root and run:
 
 ```matlab
-run_all                    % All registered figure workflows
+run_all                    % All manuscript figures
 ```
 
 Or run a workflow individually after adding `scripts/` to the MATLAB path:
 
 ```matlab
 addpath(fullfile(pwd,'scripts'),'-begin')
-run_fig1
-run_fig2_fig3
-run_all_figures_4_6_s1_s3
-run_figS3                  % Allie's Ridge supplementary validation (D series)
-run_figS4                  % Ridge-neighborhood snow depth and volume
-run_fig8                   % Experimental UMD-RDA upscaling (E series)
+run_all_figures_4_6_s1_s3   % Figures 1, 5–7, S1–S2 and upstream ALS processing
+run_fig1                   % Figure 2
+run_fig2_fig3              % Figures 3–4
+run_figS3                  % Allie's Ridge supplementary validation
+run_figS4                  % Historical ridge-sail geometry comparison
+run_fig8                   % Experimental UMD-RDA upscaling
 ```
 
-The root `run_all.m` includes the A-, B-, C-, D-, and E-series workflows and reproduces supplementary Figure A4. Processing stages reuse completed caches where implemented; plotting functions recreate the figures.
+The root `run_all.m` includes the A-, B-, C-, D-, and E-series workflows and reproduces Figures 1–8 and Supplementary Figures S1–S4. Processing stages reuse completed caches where implemented; plotting functions recreate the figures.
 
-The `diagnostics/` folder contains optional analyses used for methodological checks, sensitivity tests, and manuscript development. These scripts are not required for reproducing the manuscript figures and are not called by `run_all.m`.
+The `diagnostics/` folder contains optional analyses used for methodological checks and sensitivity analyses. These scripts are not required for reproducing the manuscript figures and are not called by `run_all.m`.
 
 ### Figure 2 — Environmental conditions and sea-ice evolution
 
@@ -133,7 +135,7 @@ run_fig2_fig3('rebuild')   % Reprocess raw ALS and ROV data
 
 **Outputs:** `figures/Fig3_R1.png`, `figures/Fig4_Validation.png`
 
-### Figures 1 and 5–7, Appendix Figures A1–A2 — Tracked and regional ridges
+### Figures 1 and 5–7, Supplementary Figures S1–S2 — Tracked and regional ridges
 
 **Launcher:** `run_all_figures_4_6_s1_s3.m` (A series).
 
@@ -165,13 +167,20 @@ figures/FigS1_window.png
 figures/FigS2_predictors.png
 ```
 
-The A-series produces Appendix Figures A1 and A2 (`FigS1_window.png` and `FigS2_predictors.png`). Appendix Figure A3 (`FigS3_AR_transect.png`) is produced by the separate D-series workflow.
+The A-series produces Supplementary Figures S1 and S2 (`FigS1_window.png` and `FigS2_predictors.png`). Supplementary Figure S3 (`FigS3_AR_transect.png`) is produced by the separate D-series workflow.
 
 The A-series launcher automatically executes upstream scripts A01–A03 when the required processed ALS products are missing.
 Original ALS NetCDF surveys should be placed in `data/als/`.
 Existing processed ALS products can be reused to reduce processing time.
 
-### Appendix Figure A3 — Allie's Ridge Magnaprobe validation
+For a complete reproduction from original datasets, remove the
+`processed/` directory before running `run_all`.
+
+Complete reproduction from the original datasets takes approximately 1–1.5 hours on a laptop, depending on hardware and available computational resources. Subsequent runs are considerably faster because existing processed datasets are reused.
+
+Existing caches are reused to reduce computational costs. If source datasets or processing methods are modified, remove the corresponding processed files and dependent downstream products before rerunning the relevant workflow. The A-series rebuild option retains the existing global ALS preprocessing products (A01–A03).
+
+### Supplementary Figure S3 — Allie's Ridge Magnaprobe validation
 
 **Launcher:** `run_figS3.m` (D series). The launcher calls `d01_colocate_allies_als.m`, `d02_prepare_allies_magnaprobe.m`, and `d03_plot_allies_validation.m`.
 
@@ -182,38 +191,20 @@ Required inputs: the 15 ALS grids generated by A03 in `processed/ALS_large_coloc
 **Output:** `figures/FigS3_AR_transect.png`; tabular statistics: `processed/allies_validation/profile_validation_metrics.csv`. The image displays eight selected comparisons; two additional A2 visits remain in the output statistics.
 
 
-### Appendix Figure A4 — Ridge-neighborhood snow depth and snow-volume partition
+### Supplementary Figure S4 — Initial ridge-sail geometry
 
-**Launcher:** `run_figS4.m`.
+**Launcher:** `run_figS4.m`, which calls `a22_plot_supplementary_figure_S4.m`.
 
-```matlab
-run_figS4
-```
+Required inputs:
 
-The figure combines regional ALS-derived snow accumulation with
-non-ridge IMB snow depth to approximate absolute snow depth within
-30 m-wide ridge neighborhoods.
+- `processed/ridge_width_corrected.mat` (generated by A10).
+- `inputs/StrubKlein_2012_appendix_paired_sails.csv` (paired sail-width and height observations compiled from Strub-Klein and Sudom, 2012, https://doi.org/10.1016/j.coldregions.2012.05.014).
 
-**Required processed inputs:**
+The figure compares the initial sail geometry of 34 FYI and 9 SYI ridges tracked during MOSAiC with historical observations from Arctic and subarctic regions. Regional comparisons of historical mean width-to-height ratios are restricted to the initial MOSAiC FYI sail-height range.
 
-- `processed/regional/regional_snow_predictions.mat`
-  (generated by the A-series workflow)
-- `processed/A13_IMB_snow_ice_processed.mat`
-  (generated by the B-series workflow)
+**Output:** `figures/FigS4_initial_sail_geometry.png`
 
-The reconstruction assigns initial snow depth to successive
-ridge populations using IMB observations and changes in regional
-ridge-crossing density.
-
-**Output:** `figures/FigS4.png`
-
-The figure shows ridge-neighborhood and non-ridge snow depths,
-predicted ALS accumulation, and estimated ridge-neighborhood
-area and snow-volume fractions.
-
-Run the A- and B-series workflows first if the required processed
-inputs are missing. The root `run_all.m` handles this automatically.
-No diagnostic scripts are required.
+The optional script `diagnostics/diagnostic_initial_sail_snow_only.m` evaluates the sensitivity of the initial FYI sail-width-to-height relationship to a geometric extrapolation of sail boundaries using IMB-based snow depths. This diagnostic is not required to reproduce Figure S4.
 
 ### Figure 8 — Experimental pan-Arctic UMD-RDA upscaling
 
@@ -247,8 +238,6 @@ If SnowModel-LG is stored elsewhere, set `externalSMLGDir` in `e02_prepare_UMDRD
 **Generated caches:** `processed/ridge_width_fwhm_corrected.mat`, `processed/snow_model_fwhm_results.mat`, `processed/UMDRDA_T60_geometry.mat`, and `processed/UMDRDA_T60_SMLG_monthly.mat`. Existing caches are reused by default. `e03` regenerates `figures/Fig8_UMD-RDA.png`.
 
 The MOSAiC FWHM regression is reproduced by `diagnostic_fwhm_orientation_correction.m` and `diagnostic_fwhm_fig4.m` as part of the A-series workflow. These scripts generate `processed/ridge_width_fwhm_corrected.mat` and `processed/snow_model_fwhm_results.mat`. The Figure 8 workflow automatically generates the calibration products if missing and loads the fitted coefficients directly.
-
-The root `run_all.m` already calls `run_fig8()`.
 
 The FWHM calibration reproduces 385 observations from 43 tracked ridges, with a ridge-balanced leave-one-ridge-out cross-validation R² of 0.418351 and RMSE of 9.467676 cm. The fitted model is `Snow (cm) = -11.554666 + 9.418943*t + 2.463469*(W/H)`, where `t` is the number of days since 1 October 2019 divided by 100.
 
