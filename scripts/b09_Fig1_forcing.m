@@ -1,5 +1,21 @@
-% A53 - MOSAiC ENVIRONMENTAL CONDITIONS, AUG 2019 - MAY 2020
+% B09 - FIGURE 2: MOSAiC ENVIRONMENTAL CONDITIONS, AUG 2019 - MAY 2020
 % Six-panel manuscript figure
+
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.06172;
+sty.height       = 8.140;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Helvetica';
+sty.tick         = 9;
+sty.label        = 10;
+sty.title        = 10;
+sty.legend       = 9;
+sty.panel        = 9;
 
 projectDir = fileparts(fileparts(mfilename('fullpath')));
 p = fullfile(projectDir,'processed');
@@ -233,7 +249,11 @@ fprintf('============================================\n');
 % SIX-PANEL FIGURE
 % =========================================================
 
-fig = figure('Color','w','Position',[80 50 1500 1150]);
+fig = figure('Color','w','Units','inches','Position',[0.8 0.5 sty.canvasWidth sty.height], ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 tiledlayout(3,2,'TileSpacing','compact','Padding','compact');
 ax = gobjects(6,1);
 
@@ -243,10 +263,10 @@ td = noZone(Polarstern.Date);
 temp = Polarstern.AirTemp7day_C;
 temp(td < datetime(2019,10,4)) = NaN;
 
-plot(td,temp,'-','Color',black,'LineWidth',2, ...
+plot(td,temp,'-','Color',black,'LineWidth',1, ...
     'DisplayName','Polarstern (7-day mean)');
 plot(noZone(CARRA2.Date),CARRA2.AirTemp7day_C,'-','Color',blue, ...
-    'LineWidth',1.5,'DisplayName','CARRA2 2-m (7-day mean)');
+    'LineWidth',1,'DisplayName','CARRA2 2-m (7-day mean)');
 yline(0,'--','Color',[0.75 0.75 0.75],'HandleVisibility','off');
 ylabel('Air temperature (°C)')
 ylim([-40 5])
@@ -255,25 +275,25 @@ legend('Location','southwest','Box','off')
 % (b) Snow depth
 ax(2) = nexttile; hold on
 plot(noZone(Snow.modelDates),Snow.merraCm,'-','Color',blue, ...
-    'LineWidth',1.6,'DisplayName','SMLG MERRA-2');
+    'LineWidth',1,'DisplayName','SMLG MERRA-2');
 plot(noZone(Snow.modelDates),Snow.eraCm,'--','Color',blue, ...
-    'LineWidth',1.6,'DisplayName','SMLG ERA5');
+    'LineWidth',1,'DisplayName','SMLG ERA5');
 plot(kulaDates,kula,'-.o','Color',blue, ...
-    'LineWidth',1.8,'MarkerSize',3.5, ...
+    'LineWidth',1,'MarkerSize',3.5, ...
     'DisplayName','KuLa');
 plot(noZone(Snow.studyDates),Snow.imbCm,'-','Color',black, ...
-    'LineWidth',2,'DisplayName','IMBs (non-ridge)');
+    'LineWidth',1,'DisplayName','IMBs (non-ridge)');
 plot(noZone(Snow.studyDates),smp,'--','Color',black, ...
-    'LineWidth',2,'DisplayName','SMP (non-ridge)');
+    'LineWidth',1,'DisplayName','SMP (non-ridge)');
 ylabel('Snow depth (cm)')
-ylim([0 30])
+ylim([0 35])
 legend('Location','northwest','NumColumns',2,'Box','off')
 
 % (c) Cumulative precipitation
 ax(3) = nexttile; hold on
-plot(dailyDates,kazrCumulative,'-','Color',black,'LineWidth',2, ...
+plot(dailyDates,kazrCumulative,'-','Color',black,'LineWidth',1, ...
     'DisplayName','KAZR');
-plot(dailyDates,carraCumulative,'-','Color',blue,'LineWidth',1.5, ...
+plot(dailyDates,carraCumulative,'-','Color',blue,'LineWidth',1, ...
     'DisplayName','CARRA2 solid precipitation');
 ylabel('Cumulative precipitation (mm w.e.)')
 legend('Location','northwest','Box','off')
@@ -283,24 +303,24 @@ legend('Location','northwest','Box','off')
 ax(4) = nexttile; hold on
 
 hIce = plot(noZone(CS2.Date),CS2.IceFreeboard_m,'-o', ...
-    'Color',blue,'LineWidth',1.5,'MarkerSize',3, ...
+    'Color',blue,'LineWidth',1,'MarkerSize',3, ...
     'DisplayName','CS2 ice freeboard');
 
 hSnow = plot(noZone(CS2.Date),CS2.SnowSurfaceFreeboard_m,'--o', ...
-    'Color',blue,'LineWidth',1.5,'MarkerSize',3, ...
+    'Color',blue,'LineWidth',1,'MarkerSize',3, ...
     'DisplayName','CS2 + SMLG MERRA-2 snow');
 
 % ICESat-2 ATL20 total (snow-surface) freeboard
 hIS2 = plot(noZone(IS2.Date),IS2.SmoothedFB_100km_m,'-', ...
-    'Color',lightBlue,'LineWidth',1.6, ...
+    'Color',lightBlue,'LineWidth',1, ...
     'DisplayName','IS2 snow surface');
 
 hALS = plot(noZone(ALS.Date),ALS.MeanAll_m,'-s', ...
-    'Color',black,'LineWidth',1.8,'MarkerSize',4, ...
+    'Color',black,'LineWidth',1,'MarkerSize',4, ...
     'DisplayName','ALS snow surface');
 
 ylabel('Freeboard (m)')
-ylim([0 0.6])
+ylim([0 0.7])
 
 legend([hSnow hIS2 hALS hIce], ...
     'Location','northwest', ...
@@ -309,7 +329,7 @@ legend([hSnow hIS2 hALS hIce], ...
 % (e) Multiyear ice fraction
 ax(5) = nexttile; hold on
 plot(noZone(CS2.Date),CS2.IceType,'-o','Color',blue, ...
-    'LineWidth',1.7,'MarkerSize',3.5, ...
+    'LineWidth',1,'MarkerSize',3.5, ...
     'DisplayName','NSIDC multiyear ice');
 ylabel('Multiyear ice fraction')
 ylim([0 1])
@@ -319,10 +339,10 @@ legend(ax(5),'Location','northeast','Box','off')
 % (f) Ice thickness
 ax(6) = nexttile; hold on
 plot(noZone(CS2.Date),CS2.IceThickness_m,'-o','Color',blue, ...
-    'LineWidth',1.8,'MarkerSize',3.5, ...
+    'LineWidth',1,'MarkerSize',3.5, ...
     'DisplayName','CS2 regional mean');
 plot(dailyDates,imbIceMean,'-','Color',black, ...
-    'LineWidth',2,'DisplayName','IMBs');
+    'LineWidth',1,'DisplayName','IMBs');
 ylabel('Ice thickness (m)')
 set(gca,'YDir','normal')
 ylim([0 3.5])
@@ -339,8 +359,8 @@ for i = 1:6
     a.XLim = [datetime(2019,8,1) datetime(2020,6,1)];
     a.XTick = ticks;
     xtickformat(a,'MMM');
-    a.FontName = 'Helvetica';
-    a.FontSize = 12;
+    a.FontName = sty.fontName;
+    a.FontSize = sty.tick;
     a.LineWidth = 0.9;
     a.TickDir = 'out';
     a.Box = 'on';
@@ -369,15 +389,28 @@ uistack(h,'bottom');
 % xline(a,x2,'-','Color',[0.70 0.70 0.70], ...
 %     'LineWidth',0.7,'HandleVisibility','off');
 
-    text(a,-0.075,1.06,sprintf('(%c)','a'+i-1), ...
+    text(a,-0.090,1.06,sprintf('(%c)','a'+i-1), ...
         'Units','normalized','Clipping','off', ...
-        'FontName','Helvetica','FontSize',10);
+        'FontSize',sty.panel);
 
-    a.YLabel.FontSize = 13;
+    a.YLabel.FontSize = sty.label;
 end
 
 xlabel(ax(5),'Date')
 xlabel(ax(6),'Date')
+% Explicit axis fonts, independent of automatic label multipliers.
+for hAx = reshape(ax,1,[])
+    hAx.FontUnits = 'points';
+    hAx.FontName = sty.fontName;
+    hAx.FontSize = sty.tick;
+    hAx.XLabel.FontSize = sty.label;
+    hAx.YLabel.FontSize = sty.label;
+    hAx.Title.FontSize = sty.title;
+end
+
+
+% Legend font sizes
+set(findall(fig,'Type','legend'),'FontSize',sty.legend);
 
 % =========================================================
 % SAVE PNG
@@ -392,7 +425,7 @@ end
 outputPng = fullfile(projectDir,'figures', ...
     'Fig2_forcing.png');
 
-exportgraphics(fig,outputPng,'Resolution',300);
+exportgraphics(fig,outputPng,'Resolution',sty.dpi);
 fprintf('Saved: %s\n',outputPng);
 
 % =========================================================

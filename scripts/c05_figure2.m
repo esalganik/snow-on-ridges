@@ -1,5 +1,28 @@
 function c05_figure2()
 % Figure 3: Seasonal evolution of ridge R1 from aligned ALS and ROV surveys.
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.00000;
+sty.height       = 8.500;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Helvetica';
+sty.tick         = 8;
+sty.label        = 9;
+sty.title        = 9;
+sty.legend       = 8;
+sty.panel        = 9;
+sty.annotation   = 8;
+sty.colorbar     = 8;
+sty.insetTick    = 8;
+sty.insetLabel   = 9;
+sty.denseLegend  = 7.5;
+sty.budgetNote   = 8.5;
+sty.detailTick   = 9;
+
 root = fileparts(fileparts(mfilename('fullpath')));
 alsFile = fullfile(root,'processed','r1_als_aligned_rebuilt.mat');
 rovFile = fullfile(root,'processed','r1_rov_registered_rebuilt.mat');
@@ -143,16 +166,18 @@ end
 % ridge draft data from ROV
 R = load(rovFile,'d_fr_reg','x_rov_reg','y_rov_reg','t_ROV');
 d_fr_reg=R.d_fr_reg; x_rov_reg=R.x_rov_reg; y_rov_reg=R.y_rov_reg;
+t_ROV = R.t_ROV;
 clear R;
-t_ROV = datetime(['31-Dec-2019';'07-Jan-2020';'14-Jan-2020';'21-Jan-2020';'28-Jan-2020';'28-Jan-2020';'04-Feb-2020';'11-Feb-2020';'18-Feb-2020';'25-Feb-2020']);
-cor = ([0 0.03 0.375 -0.1075 0.4 0.4 0.0375 -0.04 -0.1575 0.10]); % updated correction using histograms
+nROV = numel(t_ROV);
+cor = [0 0.03 0.375 -0.1075 0.4 0.0375 -0.04 -0.1575 0.10];
+assert(numel(cor)==nROV,'ROV correction count does not match survey count.');
 % smoothing
 step = 6; B = ones(step)/step^2; % smoothing parameters
-for i = 1:10
+for i = 1:nROV
     d_fr_sm(:,:,i) = conv2(d_fr_reg(:,:,i)+cor(i),B,'same');
 end
-keel_area = nan(length(y_rov_reg),10);
-for i = 1:10 % scans
+keel_area = nan(length(y_rov_reg),nROV);
+for i = 1:nROV % scans
     for j = 1:length(y_rov_reg) % cross-sections
         z = -d_fr_sm(j,:,i);
         z_clean = z; z_clean(x_rov_reg < -25) = NaN; z_clean(x_rov_reg > 15) = NaN; % removing other ridges
@@ -211,7 +236,7 @@ clear K kAudit
 keel_area_mean = mean(keel_area,1,'omitnan');
 keel_draft_mean = mean(d_avg,1,'omitnan');
 keel_max_draft_mean = mean(d_max,1,'omitnan');
-for i = 1:10 % scans
+for i = 1:nROV % scans
     for j = 1:length(y_rov_reg) % cross-sections
         z = -d_fr_sm(j,:,i);
         d_avg_fixed(j,i) = mean(z(round(mean(min_left_idx(j,:))):round(mean(min_right_idx(j,:)))));
@@ -253,7 +278,7 @@ clear B edges first_left_idx first_right_idx i ix idx j min_left_idx_1 min_left_
 i0 = 1;              % initial ALS survey and reference surface
 i1 = 12;             % final ALS survey
 j0 = 1;              % initial ROV survey
-j1 = 10;             % final ROV survey
+j1 = nROV;           % final ROV survey
 n = n_scan;
 sw = 12;             % sail-edge smoothing window
 crestThreshold = 0.6; % crest threshold above modal freeboard (m)
@@ -270,7 +295,7 @@ rho_s = 0.35*tA1 + 239.78; % snow density (kg m^-3)
 % Free-floating hydrostatic end-member:
 % effective snow storage = visible positive surface change * hydroFactor
 hydroFactor = rho_w/(rho_w-rho_s);
-showKeel = [1 5 8];  % representative ROV surveys
+showKeel = [1 5 7];  % representative ROV surveys
 xLimits = [-25 25];
 xKeelLimits = [-25 45];
 % Original, publication-style colormaps are kept in one project directory.
@@ -684,7 +709,11 @@ fprintf('  Hydrostatic correction: %.2f m\n',snowAccKeel);
 fprintf('  Uniform sinking: %.2f m\n',uniformSinkAccKeel);
 % Plotting
 close all
-fig = figure('Units','inches','Position',[1 1 10 8.5]);
+fig = figure('Units','inches','Position',[1 1 sty.canvasWidth sty.height], ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 tl = tiledlayout(fig,3,2, ...
     'TileSpacing','compact', ...
     'Padding','none');
@@ -696,7 +725,7 @@ colormap(ax1,flipud(oslo))
 clim(ax1,[0 2.5])
 hold(ax1,'on')
 box(ax1,'on')
-set(ax1,'FontSize',8)
+set(ax1,'FontSize',sty.tick)
 hCrest = plot(ax1,crest,y,':', ...
     'Color',orange, ...
     'LineWidth',2);
@@ -719,7 +748,7 @@ xlim(ax1,xLimits)
 legend(ax1,[hCrest hInitial hMeanKeel], ...
     {'Crest','Initial sail','Mean keel'}, ...
     'Location','northwest', ...
-    'FontSize',8)
+    'FontSize',sty.legend)
 cb1 = colorbar(ax1);
 p1 = ax1.Position;
 cb1.Position = [ ...
@@ -727,9 +756,9 @@ cb1.Position = [ ...
     p1(2)+0.12*p1(4) ...   % bottom
     0.025*p1(3) ...        % width
     0.45*p1(4)];            % height
-cb1.FontSize = 8;
+cb1.FontSize = sty.colorbar;
 cb1.Color = [0.15 0.15 0.15];
-ylabel(cb1,'Freeboard (m)','FontSize',9)
+ylabel(cb1,'Freeboard (m)','FontSize',sty.label)
 % Panel b: freeboard change relative to the first ALS survey
 ax2 = nexttile(tl,2);
 contourf(ax2,x,y,df, ...
@@ -738,7 +767,7 @@ colormap(ax2,broc)
 clim(ax2,[-1.0 1.0])
 hold(ax2,'on')
 box(ax2,'on')
-set(ax2,'FontSize',8)
+set(ax2,'FontSize',sty.tick)
 hInitial = plot(ax2,left0,y,'k:', ...
     'LineWidth',1.5);
 plot(ax2,right0,y,'k:', ...
@@ -755,7 +784,7 @@ xlim(ax2,xLimits)
 legend(ax2,[hInitial hFinal], ...
     {'Initial sail','Final sail'}, ...
     'Location','northwest', ...
-    'FontSize',8)
+    'FontSize',sty.legend)
 cb2 = colorbar(ax2);
 p2 = ax2.Position;
 cb2.Position = [ ...
@@ -763,14 +792,14 @@ cb2.Position = [ ...
     p2(2)+0.12*p2(4) ...
     0.025*p2(3) ...
     0.45*p2(4)];
-cb2.FontSize = 8;
+cb2.FontSize = sty.colorbar;
 cb2.Color = [0.15 0.15 0.15];
-ylabel(cb2,'Freeboard change (m)','FontSize',9)
+ylabel(cb2,'Freeboard change (m)','FontSize',sty.label)
 % Panel c: crest-centred freeboard profiles
 ax3 = nexttile(tl,3);
 hold(ax3,'on')
 box(ax3,'on')
-set(ax3,'FontSize',8)
+set(ax3,'FontSize',sty.tick)
 hProfiles = gobjects(n,1);
 profileLabels = strings(n,1);
 
@@ -798,7 +827,7 @@ leg = legend(ax3, ...
     profileLabels(validProfiles), ...
     'Location','northwest', ...
     'Box','off', ...
-    'FontSize',7.5);
+    'FontSize',sty.denseLegend);
 leg.ItemTokenSize = [16 7];
 xlabel(ax3,'Distance from ridge crest (m)')
 ylabel(ax3,'Freeboard (m)')
@@ -837,14 +866,14 @@ end
 text(ax3,0,0.24,'Sail width', ...
     'HorizontalAlignment','center', ...
     'VerticalAlignment','bottom', ...
-    'FontSize',8);
+    'FontSize',sty.annotation);
 % Mean crest lowering between the initial and final ALS surveys.
 text(ax3,0.47,0.83, ...
     sprintf('Crest sinking: %.2f m',abs(crestFreeboardChange)), ...
     'Units','normalized', ...
     'HorizontalAlignment','right', ...
     'VerticalAlignment','bottom', ...
-    'FontSize',8, ...
+    'FontSize',sty.annotation, ...
     'BackgroundColor','w', ...
     'Margin',1);
 % Inset: mean cross-sectional sail width
@@ -856,7 +885,7 @@ axInset = axes(fig,'Position',[ ...
     0.34*p(4)]);
 hold(axInset,'on')
 box(axInset,'on')
-set(axInset,'FontSize',8)
+set(axInset,'FontSize',sty.insetTick)
 for k = 1:n
     ind = round(1 + ...
         (size(managua100,1)-1)*(k-1)/max(n-1,1));
@@ -879,7 +908,7 @@ ylabel(axInset,'Sail width (m)')
 ax4 = nexttile(tl,4);
 hold(ax4,'on')
 box(ax4,'on')
-set(ax4,'FontSize',9)
+set(ax4,'FontSize',sty.detailTick)
 % Direct ALS observation.
 hRaw = plot(ax4,x_center,dfProfile,':', ...
     'Color',[0.45 0.45 0.45], ...
@@ -911,12 +940,12 @@ xline(ax4,xKeelRight,'--', ...
 text(ax4,xSailLeft+0.2,0.43,'Sail edge', ...
     'HorizontalAlignment','left', ...
     'VerticalAlignment','top', ...
-    'FontSize',8, ...
+    'FontSize',sty.annotation, ...
     'Color',[0.40 0.40 0.40])
 text(ax4,xKeelLeft-0.2,-0.16,'Keel edge', ...
     'HorizontalAlignment','right', ...
     'VerticalAlignment','bottom', ...
-    'FontSize',8, ...
+    'FontSize',sty.annotation, ...
     'Color',[0.50 0.50 0.50])
 text(ax4,0.98,0.96, ...
     sprintf(['Mean over keel footprint\n' ...
@@ -926,7 +955,7 @@ text(ax4,0.98,0.96, ...
     'Units','normalized', ...
     'HorizontalAlignment','right', ...
     'VerticalAlignment','top', ...
-    'FontSize',8.5, ...
+    'FontSize',sty.budgetNote, ...
     'BackgroundColor','w', ...
     'Margin',1);
 xlabel(ax4,'Distance from ridge crest (m)')
@@ -936,12 +965,12 @@ ylim(ax4,[-0.2 0.7])
 legend(ax4,[hRaw hHydro], ...
     {'Freeboard change','Hydrostatic'}, ...
     'Location','northwest', ...
-    'FontSize',8)
+    'FontSize',sty.legend)
 % Panel e: crest-centred keel profiles
 ax5 = nexttile(tl,5);
 hold(ax5,'on')
 box(ax5,'on')
-set(ax5,'FontSize',8)
+set(ax5,'FontSize',sty.tick)
 hKeel = gobjects(numel(showKeel),1);
 for q = 1:numel(showKeel)
     i = showKeel(q);
@@ -963,7 +992,7 @@ set(ax5,'YDir','reverse')
 leg5 = legend(ax5,hKeel, ...
     'Location','southwest', ...
     'Box','off', ...
-    'FontSize',8);
+    'FontSize',sty.legend);
 leg5.ItemTokenSize = [16 8];
 % Inset: mean keel draft and robust trend from all ROV surveys
 p5 = ax5.Position;
@@ -974,7 +1003,7 @@ axKeelInset = axes(fig,'Position',[ ...
     0.34*p5(4)]);
 hold(axKeelInset,'on')
 box(axKeelInset,'on')
-set(axKeelInset,'FontSize',8)
+set(axKeelInset,'FontSize',sty.insetTick)
 plot(axKeelInset,t_ROV,meanDraftPositive,'o', ...
     'Color',[0.25 0.25 0.25], ...
     'MarkerFaceColor','w', ...
@@ -1006,12 +1035,12 @@ text(axKeelInset,0.04,0.22, ...
     'Units','normalized', ...
     'HorizontalAlignment','left', ...
     'VerticalAlignment','top', ...
-    'FontSize',7.5)
+    'FontSize',sty.denseLegend)
 % Panel f: keel-to-sail width ratio
 ax6 = nexttile(tl,6);
 hold(ax6,'on')
 box(ax6,'on')
-set(ax6,'FontSize',8)
+set(ax6,'FontSize',sty.tick)
 validBand = isfinite(widthRatioLow) & isfinite(widthRatioHigh);
 xBand = t(validBand); xBand = xBand(:);
 yBandLow = widthRatioLow(validBand); yBandLow = yBandLow(:);
@@ -1057,21 +1086,38 @@ leg6 = legend(ax6,[hExtrap hROVPeriod hRatioObs], ...
  'Observed ratio'}, ...
     'Location','northeast', ...
     'Box','off', ...
-    'FontSize',8);
+    'FontSize',sty.legend);
 leg6.ItemTokenSize = [30 15];
 text(ax6,0.03,0.05, ...
     sprintf('Keel/sail ratio decreased by %.0f%%',abs(ratioChange)), ...
     'Units','normalized', ...
     'HorizontalAlignment','left', ...
     'VerticalAlignment','bottom', ...
-    'FontSize',8)
+    'FontSize',sty.annotation)
+% Explicit axis fonts, independent of automatic label multipliers.
+for hAx = [ax1 ax2 ax3 ax4 ax5 ax6]
+    hAx.FontUnits = 'points';
+    hAx.FontName = sty.fontName;
+    hAx.FontSize = sty.tick;
+    hAx.XLabel.FontSize = sty.label;
+    hAx.YLabel.FontSize = sty.label;
+    hAx.Title.FontSize = sty.title;
+end
+ax4.FontSize = sty.detailTick;
+ax4.XLabel.FontSize = sty.label;
+ax4.YLabel.FontSize = sty.label;
+for hAx = [axInset axKeelInset]
+    hAx.FontSize = sty.insetTick;
+    hAx.XLabel.FontSize = sty.insetLabel;
+    hAx.YLabel.FontSize = sty.insetLabel;
+end
 % Panel labels
 axesList = [ax1 ax2 ax3 ax4 ax5 ax6];
 panelLabels = {'(a)','(b)','(c)','(d)','(e)','(f)'};
 for k = 1:6
     text(axesList(k),-0.08,1.01,panelLabels{k}, ...
         'Units','normalized', ...
-        'FontSize',8, ...
+        'FontSize',sty.panel, ...
         'FontWeight','normal', ...
         'Clipping','off')
 end
@@ -1079,7 +1125,7 @@ end
 figureDir = fullfile(root,'figures');
 if ~isfolder(figureDir), mkdir(figureDir); end
 outputFigure = fullfile(figureDir,'Fig3_R1.png');
-exportgraphics(fig,outputFigure,'Resolution',300)
+exportgraphics(fig,outputFigure,'Resolution',sty.dpi)
 fprintf('Figure saved: %s\n',outputFigure);
 end
 function map = r1_load_colormap(filePath,varName)

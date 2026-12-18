@@ -2,8 +2,7 @@
 % A13 V2 - MOSAiC IMB / SnowModel-LG / CARRA2, 15 ALS SCANS
 %
 % 1. Compare MERRA2 5x5 spatial mean with 5, 10, 15, 20 d
-%    temporal averaging. The published figure uses 15 d;
-%    the sensitivity figure displays all four windows.
+%    temporal averaging and report smoothing sensitivity.
 % 2. Compare observed IMB snow depth (stored ensemble, no
 %    additional smoothing) against SMLG and CARRA2.
 % 3. Test at the BUOY level whether snow accumulation
@@ -13,7 +12,8 @@
 % Caches in /processed. New SMLG raw 5x5 cache is created
 % once to avoid repeated NetCDF extraction and to prevent
 % smoothing an already 5-day-smoothed series twice.
-% Three figures saved automatically as 300-dpi PNG.
+% Save processed IMB, CARRA2 and SnowModel-LG datasets.
+% Plotting is handled separately by b09_Fig1_forcing.m.
 % =========================================================
 
 projectDir = fileparts(fileparts(mfilename('fullpath')));

@@ -30,7 +30,7 @@
 % DTC12, DTC22 and DTC26 are CONFIRMED ridge sites.
 % T79 is presumed deformed (~3m, user's classification).
 %
-% Save only the final figure as 300-dpi PNG.
+% Save the processed snow-depth time series for Figure 2.
 % No NetCDF reprocessing when suitable caches are present.
 % =========================================================
 

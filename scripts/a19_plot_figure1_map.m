@@ -11,7 +11,7 @@
 % INPUTS:
 %   A03: processed/ALS_large_colocated
 %   A04: processed/ridges
-%   A05: inputs/ridge_analysis_regions.mat
+%   Fixed input: inputs/ridge_analysis_regions.mat
 %   A06: processed/ridge_statistics
 %   A14: processed/regional
 %
@@ -21,6 +21,25 @@
 % =========================================================
 
 clear; close all;
+
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.08573;
+sty.height       = 4.939;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Arial';
+sty.tick         = 9;
+sty.label        = 10;
+sty.title        = 10;
+sty.legend       = 9;
+sty.panel        = 10;
+sty.colorbar     = 9;
+sty.ridgeLabel   = 7.5;
+sty.highlightLabel = 10;
 
 % =========================================================
 % SCAN SELECTION
@@ -102,25 +121,22 @@ freeboard_limits = [0 2.5];
 valid_freeboard_range = [-5 8];
 
 % Figure layout
-figure_width_in = 12.2;
-figure_height_in = 5.55;
+map_size_in = 4.55 * sty.canvasWidth / 12.2;
+map_bottom_in = 0.52 * sty.canvasWidth / 12.2;
 
-map_size_in = 4.55;
-map_bottom_in = 0.52;
+map_left_a_in = 0.60 * sty.canvasWidth / 12.2;
+map_left_b_in = 6.70 * sty.canvasWidth / 12.2;
 
-map_left_a_in = 0.60;
-map_left_b_in = 6.70;
+colorbar_left_in = 5.30 * sty.canvasWidth / 12.2;
+colorbar_width_in = 0.14 * sty.canvasWidth / 12.2;
 
-colorbar_left_in = 5.30;
-colorbar_width_in = 0.14;
-
-font_name = 'Arial';
-tick_font_size = 10;
-axis_label_size = 11;
-title_font_size = 11;
-legend_font_size = 9.5;
-ridge_label_size = 9;
-panel_letter_size = 11;
+font_name = sty.fontName;
+tick_font_size = sty.tick;
+axis_label_size = sty.label;
+title_font_size = sty.title;
+legend_font_size = sty.legend;
+ridge_label_size = sty.ridgeLabel;
+panel_letter_size = sty.panel;
 
 ridge_line_width = 1.0;
 leader_line_width = 0.55;
@@ -167,7 +183,7 @@ assert(numel(scan_dates)==15 && ...
 
 match = find(scan_dates==target_date);
 
-assert(numel(match)==1,'Selected scan absent.');
+assert(isscalar(match),'Selected scan absent.');
 
 scan_idx = double(S.ScanIndex(match));
 
@@ -656,8 +672,12 @@ clear valid_ice
 fig = figure( ...
     'Color','w', ...
     'Units','inches', ...
-    'Position',[1 1 figure_width_in figure_height_in], ...
-    'PaperPositionMode','auto');
+    'Position',[1 1 sty.canvasWidth sty.height], ...
+    'PaperPositionMode','auto', ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 
 ax1 = axes(fig, ...
     'Units','inches', ...
@@ -718,10 +738,9 @@ title(ax1,'Tracked pressure ridges', ...
 cb = colorbar(ax1,'eastoutside');
 
 cb.Label.String = 'Snow freeboard (m)';
-cb.Label.FontSize = axis_label_size;
-
 cb.FontName = font_name;
-cb.FontSize = tick_font_size;
+cb.FontSize = sty.colorbar;
+cb.Label.FontSize = axis_label_size;
 cb.Ticks = 0:0.5:2.5;
 
 % Restore square map dimensions
@@ -793,7 +812,7 @@ for j = 1:expected_ridges
     label_weight = 'normal';
 
     if strcmp(label,'R1')
-        label_size = 12;
+        label_size = sty.highlightLabel;
         label_weight = 'bold';
     end
     xmin = rect(1);
@@ -1002,6 +1021,8 @@ lgd2.Color = [1 1 1];
 lgd2.TextColor = [0 0 0];
 lgd2.EdgeColor = [0.65 0.65 0.65];
 
+lgd1.ItemTokenSize = [12 8];
+
 % =========================================================
 % RESTORE MAP LAYOUT
 % =========================================================
@@ -1041,7 +1062,7 @@ annotation(fig,'textbox', ...
     'HorizontalAlignment','center', ...
     'VerticalAlignment','middle', ...
     'FontName',font_name, ...
-    'FontSize',10, ...
+    'FontSize',sty.title, ...
     'EdgeColor','none', ...
     'Interpreter','none');
 
@@ -1067,9 +1088,8 @@ cb.Position = [ ...
 % =========================================================
 
 exportgraphics(fig,outputPNG, ...
-    'Resolution',300, ...
+    'Resolution',sty.dpi, ...
     'BackgroundColor','white');
-
 fprintf('\n====================================================\n');
 fprintf('A19 - FIGURE 1 COMPLETE\n');
 fprintf('====================================================\n');

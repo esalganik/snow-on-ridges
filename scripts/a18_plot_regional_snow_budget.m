@@ -1,7 +1,24 @@
 % A18 - FIGURE 7: REGIONAL SNOW ACCUMULATION AND SNOW DEPTH
-% (a-c) Saved A17 regional predictions; (d) original Fig. A4a reconstruction.
+% (a-c) Regional predictions from A17.
+% (d) Reconstructed snow depth using IMB-based initial snow depths.
 % Output: figures/Fig7_snow_budget.png
 clear; close all;
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.07928;
+sty.height       = 7.508;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Helvetica';
+sty.tick         = 9;
+sty.label        = 10;
+sty.title        = 10;
+sty.legend       = 9;
+sty.panel        = 10;
+
 projectDir = fileparts(fileparts(mfilename('fullpath')));
 processedDir = fullfile(projectDir,'processed');
 regionalFile = fullfile(processedDir,'regional','regional_snow_predictions.mat');
@@ -174,7 +191,11 @@ cDark   = [0.18 0.25 0.33];
 
 
 % Four panels, matching Figure 5 typography and no gridlines.
-fig = figure('Color','w','Units','centimeters','Position',[3 3 23 16]);
+fig = figure('Color','w','Units','inches','Position',[1 1 sty.canvasWidth sty.height], ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 tl = tiledlayout(fig,2,2,'TileSpacing','compact','Padding','compact');
 % PANEL (a): REGIONAL MEAN SNOW ACCUMULATION
 % =========================================================
@@ -210,7 +231,7 @@ title(ax2, ...
 
 legend(ax2,hLocal, ...
     'Location','northwest', ...
-    'FontSize',9, ...
+    'FontSize',sty.legend, ...
     'Box','off');
 
 % =========================================================
@@ -254,7 +275,7 @@ legend(ax3,[ha(:);hTotal], ...
      'SYI', ...
      'All ridges'}, ...
     'Location','northwest', ...
-    'FontSize',9, ...
+    'FontSize',sty.legend, ...
     'Box','off');
 
 % =========================================================
@@ -302,7 +323,7 @@ ylim(ax1,[0 40]);
 ylabel(ax1,'Snow depth / accumulation (cm)');
 title(ax1,'Reconstructed snow depth','FontWeight','normal');
 legend(ax1,[p1,p2,p3],{'Ridge snow depth','Non-ridge snow depth (IMB)','Ridge accumulation (ALS)'}, ...
-    'Location','northwest','Box','off','FontSize',9);
+    'Location','northwest','Box','off','FontSize',sty.legend);
 
 % COMMON MANUSCRIPT FORMATTING
 % =========================================================
@@ -312,7 +333,7 @@ axesAll = [ax2 ax3 ax4 ax1];
 for ax = axesAll
 
     set(ax, ...
-        'FontSize',9, ...
+        'FontSize',sty.tick, ...
         'TickDir','in', ...
         'TickLength',[0.012 0.012], ...
         'LineWidth',0.8, ...
@@ -345,9 +366,9 @@ xlabel(ax3,'Date');
 xlabel(ax4,'Date');
 
 for ax = axesAll
-    ax.YLabel.FontSize = 10;
-    ax.XLabel.FontSize = 10;
-    ax.Title.FontSize = 11;
+    ax.YLabel.FontSize = sty.label;
+    ax.XLabel.FontSize = sty.label;
+    ax.Title.FontSize = sty.title;
 end
 
 ylim(ax2,[0 27]);
@@ -367,7 +388,7 @@ for j = 1:4
     text(axesAll(j), ...
         -0.11,1.04,letters{j}, ...
         'Units','normalized', ...
-        'FontSize',10, ...
+        'FontSize',sty.panel, ...
         'Clipping','off', ...
         'HorizontalAlignment','left', ...
         'VerticalAlignment','bottom');
@@ -375,7 +396,7 @@ for j = 1:4
 end
 
 
-exportgraphics(fig,figureFile,'Resolution',300,'BackgroundColor','white');
+exportgraphics(fig,figureFile,'Resolution',sty.dpi,'BackgroundColor','white');
 fprintf('Saved: %s\n',figureFile);
 fprintf('May ridge-neighborhood snow depth: %.2f cm\n',ridgeDepth(end));
 fprintf('May non-ridge snow depth (IMB): %.2f cm\n',background(end));

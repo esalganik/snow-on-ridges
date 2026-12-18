@@ -15,6 +15,23 @@
 % Output: figures/FigS4_initial_sail_geometry.png (300 dpi PNG only).
 clear; close all
 
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.05142;
+sty.height       = 4.051;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Helvetica';
+sty.tick         = 10;
+sty.label        = 10;
+sty.legend       = 9;
+sty.panel        = 10;
+sty.annotation   = 10;
+sty.regionTick   = 10;
+
 %% SETTINGS
 saveFigure = true;          % Save PNG only, in the main figures folder
 showSubArctic = true;       % Canadian East Coast and Baltic context
@@ -164,7 +181,11 @@ end
 % Manual positions give panel (b) room for the regional labels. Panel (b)
 % doubles as the symbol key, so no large scatter legend is needed.
 fig=figure('Color','w','Name','Initial sail geometry by region', ...
-    'Units','inches','Position',[1 1 12.2 4.7]);
+    'Units','inches','Position',[1 1 sty.canvasWidth sty.height], ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 axA=axes(fig,'Position',[.065 .15 .445 .76]); hold(axA,'on');
 axB=axes(fig,'Position',[.72 .15 .25 .76]); hold(axB,'on');
 
@@ -184,10 +205,10 @@ drawMarker(axA,Y.Width_m,Y.Height_m,colY,'s',true,45,true);
 xlim(axA,xLimits); ylim(axA,yLimits);
 xticks(axA,0:5:25); yticks(axA,0:.5:3);
 xlabel(axA,'Sail width (m)'); ylabel(axA,'Sail height (m)');
-set(axA,'FontSize',11,'TickDir','in','Box','on','LineWidth',.85,'Layer','top');
+set(axA,'FontSize',sty.tick,'TickDir','in','Box','on','LineWidth',.85,'Layer','top');
 lg=legend(axA,[lineSK,lineF],{sprintf('Strub-Klein & Sudom (2012): W = %.2fH',aSKpaper), ...
     sprintf('MOSAiC FYI: W = %.2fH',aFYI)},'Location','southeast', ...
-    'FontSize',9,'Box','off','Interpreter','none');
+    'FontSize',sty.legend,'Box','off','Interpreter','none');
 
 % (b) Mean W/H; matching the markers in panel (a) identifies every group.
 % Numbers on the right are mean W/H, not slopes or ratios of means.
@@ -216,7 +237,7 @@ for j=1:N
     drawMarker(axB,meanWH(j),ypos(j),cols(j,:),markers{j},filled(j), ...
         42+10*isMos,isMos);
     text(axB,rightEdge(j)+.25,ypos(j),sprintf('%.2f',meanWH(j)), ...
-        'FontSize',10,'Color',[.18 .18 .18],'VerticalAlignment','middle', ...
+        'FontSize',sty.annotation,'Color',[.18 .18 .18],'VerticalAlignment','middle', ...
         'HorizontalAlignment','left');
 end
 labelN=cell(1,N);
@@ -224,17 +245,20 @@ for j=1:N
     labelN{j}=sprintf('%s (%d)',labels{j},n(j));
 end
 set(axB,'YTick',1:N,'YTickLabel',fliplr(labelN),'TickLabelInterpreter','none', ...
-    'XTick',0:2:xMax,'FontSize',10.5,'TickDir','in','Box','on', ...
+    'XTick',0:2:xMax,'FontSize',sty.regionTick,'TickDir','in','Box','on', ...
     'LineWidth',.85,'Layer','top');
 xlabel(axB,'Mean W/H');
 axB.XGrid='on'; axB.YGrid='off'; axB.GridAlpha=.065;
 
+axA.XLabel.FontSize = sty.label;
+axA.YLabel.FontSize = sty.label;
+axB.XLabel.FontSize = sty.label;
 % Panel labels: same outside-upper-left convention as A18.
 axesAll = [axA axB];
 letters = {'(a)','(b)'};
 for j = 1:2
     text(axesAll(j),-0.06,1.025,letters{j}, ...
-        'Units','normalized','FontSize',12, ...
+        'Units','normalized','FontSize',sty.panel, ...
         'Clipping','off','HorizontalAlignment','left', ...
         'VerticalAlignment','bottom');
 end
@@ -243,7 +267,7 @@ end
 if saveFigure
     outDir=fullfile(base,'figures');
     if ~isfolder(outDir), mkdir(outDir); end
-    exportgraphics(fig,fullfile(outDir,figureName),'Resolution',300);
+    exportgraphics(fig,fullfile(outDir,figureName),'Resolution',sty.dpi);
     fprintf('\nFigure saved to %s\n',fullfile(outDir,figureName));
 else
     fprintf('\nFigure not saved (saveFigure=false).\n');

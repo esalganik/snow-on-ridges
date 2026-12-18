@@ -24,6 +24,24 @@
 
 clear; close all;
 
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.11449;
+sty.height       = 8.105;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Helvetica';
+sty.tick         = 9;
+sty.label        = 10;
+sty.title        = 10;
+sty.legend       = 9;
+sty.panel        = 10;
+sty.annotation   = 9;
+sty.colorbar     = 9;
+
 % =========================================================
 % PATHS
 % =========================================================
@@ -181,10 +199,14 @@ snowColorLimits = prctile(snow,[2 98]);
 fig = figure( ...
     'Color','w', ...
     'Units','inches', ...
-    'Position',[0.5 1 11 8]);
+    'Position',[1 1 sty.canvasWidth sty.height], ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 
 ax0 = axes('Parent',fig);
-plotSpatialAnomaly(ax0,projectDir);
+plotSpatialAnomaly(ax0,projectDir,sty);
 
 ax1 = axes('Parent',fig);
 ax2 = axes('Parent',fig);
@@ -234,7 +256,7 @@ legend(ax1, ...
      'Observed mean', ...
      'LORO prediction'}, ...
     'Location','northwest', ...
-    'FontSize',10, ...
+    'FontSize',sty.legend, ...
     'Box','off');
 
 xlim(ax1,datenum([dateStart dateEnd]));
@@ -292,12 +314,12 @@ title(ax2,'Evolution since reference', ...
 
 cb0 = colorbar(ax1,'eastoutside');
 cb0.Label.String = 'Sail width / height';
-cb0.FontSize = 9;
+cb0.FontSize = sty.colorbar;
 
 cb1 = colorbar(ax2,'eastoutside');
 
 cb1.Label.String = 'Sail width / height';
-cb1.FontSize = 9;
+cb1.FontSize = sty.colorbar;
 
 % =========================================================
 % PANEL D - SAIL GEOMETRY
@@ -360,7 +382,7 @@ for j = 1:numel(whLines)
     text( ...
         ax3,xlab,ylab, ...
         sprintf('%d',rr), ...
-        'FontSize',8, ...
+        'FontSize',sty.annotation, ...
         'Color',[0.30 0.30 0.30], ...
         'HorizontalAlignment','center', ...
         'VerticalAlignment','bottom', ...
@@ -381,7 +403,7 @@ cb2 = colorbar(ax3,'eastoutside');
 cb2.Label.String = ...
     'Snow accumulation (cm)';
 
-cb2.FontSize = 9;
+cb2.FontSize = sty.colorbar;
 
 % ---------------------------------------------------------
 % MODEL STATISTICS ANNOTATION
@@ -399,7 +421,7 @@ text( ...
     'Units','normalized', ...
     'HorizontalAlignment','right', ...
     'VerticalAlignment','bottom', ...
-    'FontSize',10, ...
+    'FontSize',sty.annotation, ...
     'Margin',2);
 
 % =========================================================
@@ -437,7 +459,7 @@ for ax = [ax0 ax1 ax2 ax3]
     grid(ax,'off');
 
     set(ax, ...
-        'FontSize',10, ...
+        'FontSize',sty.tick, ...
         'TickDir','in', ...
         'TickLength',[0.012 0.012], ...
         'LineWidth',0.8, ...
@@ -446,6 +468,18 @@ for ax = [ax0 ax1 ax2 ax3]
 end
 
 % =========================================================
+% Explicit axis fonts, independent of automatic label multipliers.
+for hAx = [ax0 ax1 ax2 ax3]
+    hAx.FontUnits = 'points';
+    hAx.FontName = sty.fontName;
+    hAx.FontSize = sty.tick;
+    hAx.XLabel.FontSize = sty.label;
+    hAx.YLabel.FontSize = sty.label;
+    hAx.Title.FontSize = sty.title;
+end
+for hCb = [cb0 cb1 cb2]
+    hCb.Label.FontSize = sty.label;
+end
 % TWO-BY-TWO LAYOUT
 % =========================================================
 % Equal plot widths, with tighter spacing between panels.
@@ -474,7 +508,7 @@ axesAll = [ax0 ax1 ax2 ax3];
 letters = {'(a)','(b)','(c)','(d)'};
 for j = 1:4
     text(axesAll(j),-0.125,1.02,letters{j}, ...
-        'Units','normalized','FontSize',10, ...
+        'Units','normalized','FontSize',sty.panel, ...
         'HorizontalAlignment','left', ...
         'VerticalAlignment','bottom','Clipping','off');
 end
@@ -484,8 +518,7 @@ end
 % =========================================================
 
 exportgraphics( ...
-    fig,outputFile,'Resolution',300);
-
+    fig,outputFile,'Resolution',sty.dpi);
 % =========================================================
 % REPORT
 % =========================================================
@@ -508,7 +541,7 @@ fprintf('\nNo models refitted. Spatial bootstrap completed.\n');
 % =========================================================
 % SPATIAL ANOMALIES (PANEL A)
 % =========================================================
-function plotSpatialAnomaly(ax,projectDir)
+function plotSpatialAnomaly(ax,projectDir,sty)
 processedDir = fullfile(projectDir,'processed');
 ridgeDir = fullfile(processedDir,'ridge_statistics');
 trackedFile = fullfile(processedDir,'ridge_width_corrected.mat');
@@ -1062,7 +1095,7 @@ title(ax, ...
 
 legend(ax,hProfile, ...
     'Location','northwest', ...
-    'FontSize',10, ...
+    'FontSize',sty.legend, ...
     'Box','off');
 
 

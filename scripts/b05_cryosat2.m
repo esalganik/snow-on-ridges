@@ -1,17 +1,17 @@
 % =========================================================
-% A51 - CS2 MOSAiC FLOE TIME SERIES (FINAL)
+% B05 - CRYOSAT-2 SEA-ICE PROPERTIES ALONG THE MOSAiC DRIFT
 %
-% Uses CryoSat-2 year-round sea-ice-thickness files and extracts
-% a regional mean around the MOSAiC floe position for each biweekly file.
+% Extracts regional means from the year-round CryoSat-2
+% biweekly product using a fixed averaging radius of 129 km
+% around the MOSAiC drift position.
 %
-% Final plotting choices requested:
-%   - one fixed regional averaging radius of 129 km
-%   - clearer sea-ice age panel (0 = FYI, 1 = SYI / older ice)
-%   - ice freeboard and snow-surface freeboard combined in one panel
-%   - ice-thickness axis reversed
-%   - figure saved as 300-dpi PNG
+% Processes ice thickness, ice freeboard, snow depth,
+% snow-surface freeboard and multiyear ice fraction.
 %
-% Saves one 300-dpi PNG and one reusable processed MAT file.
+% OUTPUT:
+%   processed/A51_CS2_MOSAiC_129km_processed.mat
+%
+% Plotting is handled separately by b09_Fig1_forcing.m.
 % =========================================================
 
 %% USER SETTINGS

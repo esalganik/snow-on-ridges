@@ -20,9 +20,9 @@
 %   W/H + seasonal date
 %
 % SNOW RESPONSES:
-%   Maximum sail: A6 maximum_snow_accumulation
-%   Current sail: reconstructed A5 profiles at current scan edges
-%   Current 30 m: A40 Snow30_cm
+%   Maximum sail: A07 maximum_snow_accumulation
+%   Current sail: reconstructed A06 profiles at current scan edges
+%   Current 30 m: A10 Snow30_cm
 %
 % All available FYI and SYI tracked ridges.
 %
@@ -34,6 +34,22 @@
 % Saves Figure S2 as a 300 dpi PNG by default.
 % ================================================================
 clear; close all
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.24685;
+sty.height       = 10.768;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Arial';
+sty.tick         = 11;
+sty.label        = 10;
+sty.title        = 10;
+sty.panel        = 10;
+sty.barValue     = 10;
+
 % ================================================================
 % SETTINGS
 % ================================================================
@@ -48,10 +64,10 @@ if ~isfolder(figureDir)
 end
 outputFile = fullfile(figureDir,'FigS2_predictors.png');
 saveFigure = true;
-fontName = 'Arial';
-fontSize = 9;
-titleSize = 10;
-valueSize = 8;
+fontName = sty.fontName;
+fontSize = sty.tick;
+titleSize = sty.title;
+valueSize = sty.barValue;
 % Consistent colors
 colorOther = [0.70 0.72 0.75];
 colorMain  = [0.20 0.48 0.73];
@@ -446,9 +462,13 @@ end
 % ================================================================
 fig = figure( ...
     'Color','w', ...
-    'Units','centimeters', ...
-    'Position',[2 2 22 19], ...
-    'Name','Figure S3 - Ridge morphology predictors');
+    'Units','inches', ...
+    'Position',[1 1 sty.canvasWidth sty.height], ...
+    'Name','Figure S3 - Ridge morphology predictors', ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 % Consistent manually positioned panels.
 left = 0.30;
 plotWidth = 0.65;
@@ -512,14 +532,14 @@ for j = 1:3
     ax.TickLength = [0.012 0.012];
     grid(ax,'off');
     xlabel(ax,'Ridge-balanced LORO CV R^2', ...
-        'FontSize',fontSize);
+        'FontSize',sty.label);
     % Panel letters outside the upper-left corner.
     text(ax,-0.035,1.08, ...
         sprintf('(%c)','a'+j-1), ...
         'Units','normalized', ...
         'HorizontalAlignment','left', ...
         'VerticalAlignment','bottom', ...
-        'FontSize',fontSize, ...
+        'FontSize',sty.panel, ...
         'FontWeight','normal', ...
         'Clipping','off');
 end
@@ -529,7 +549,7 @@ drawnow;
 % ================================================================
 if saveFigure
     exportgraphics(fig,outputFile, ...
-        'Resolution',300, ...
+        'Resolution',sty.dpi, ...
         'BackgroundColor','white');
     fprintf('\nSaved Figure S2:\n%s\n',outputFile);
 end

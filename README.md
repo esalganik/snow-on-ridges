@@ -71,6 +71,16 @@ run_fig8                   % Experimental UMD-RDA upscaling
 
 The root `run_all.m` includes the A-, B-, C-, D-, and E-series workflows and reproduces Figures 1–8 and Supplementary Figures S1–S4. Processing stages reuse completed caches where implemented; plotting functions recreate the figures.
 
+To regenerate publication figures using existing processed data, without rerunning the preprocessing workflows:
+
+```matlab
+run_publication_figures
+run_publication_figures({'Fig2','Fig6'})
+run_publication_figures('FigS3')
+```
+
+The required processed datasets and figure-specific original inputs must already be available.
+
 The `diagnostics/` folder contains optional analyses used for methodological checks and sensitivity analyses. These scripts are not required for reproducing the manuscript figures and are not called by `run_all.m`.
 
 ### Figure 2 — Environmental conditions and sea-ice evolution
@@ -110,7 +120,7 @@ Also required: `inputs/ALS_regional_QC_masks.mat` and the 15 colocated ALS MAT f
 Required original observations:
 
 - `data/als/`: 12 R1 ALS NetCDF surveys (`.nc`), retaining original filenames.
-- `data/rov/`: 10 ROV multibeam surveys (`.tab`), retaining original filenames.
+- `data/rov/`: 9 ROV multibeam surveys (`.tab`), retaining original filenames.
 - `data/Transect ridge/`: the three Magnaprobe transects, with original subfolders and CSV filenames:
 
 ```text

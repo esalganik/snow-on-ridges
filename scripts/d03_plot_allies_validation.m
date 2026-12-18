@@ -18,19 +18,26 @@ function d03_plot_allies_validation()
 close all;
 
 %% Established settings
-% Font sizes
-F.mapTicks         = 10;   % Map tick numbers
-F.mapAxisLabels    = 11;   % Map x/y labels
-F.mapTitle         = 11;   % Map title
-F.transectNames    = 11;   % A1/A2/A3 labels on the map
-F.panelLetters     = 11;  % (a), (b), ... outside panel axes
-F.profileTicks     = 11;   % Profile tick numbers
-F.profileAxisLabels= 11;   % Profile x/y labels
-F.profileTitles    = 11;   % Profile date/transect titles
-F.metrics          = 11;   % Sail and +/-15 m r/bias annotations
-F.legend           = 10;   % Profile legend
-F.scaleTitles      = 9;   % Names of the two inset colour scales
-F.scaleTicks       = 9;   % Numeric labels of inset colour scales
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.00000;
+sty.height       = 6.429;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Helvetica';
+sty.tick         = 8.5;
+sty.label        = 9;
+sty.title        = 9;
+sty.legend       = 8.5;
+sty.panel        = 9;
+sty.annotation   = 8.5;
+sty.scaleTitle   = 7.5;
+sty.scaleTick    = 7.5;
+sty.transectLabel = 8.5;
+
 here=fileparts(mfilename('fullpath'));
 root=fileparts(here);
 work_dir=fullfile(root,'processed','allies_validation');
@@ -69,7 +76,7 @@ if ~isfile(mode_file)
             candidates{end+1}=p; %#ok<AGROW>
         end
     end
-    assert(numel(candidates)==1,'Cannot uniquely find modal freeboard MAT file');
+    assert(isscalar(candidates),'Cannot uniquely find modal freeboard MAT file');
     mode_file=candidates{1};
 end
 map_colors=flipud(gray(256)); % ALS freeboard: LOW=white, HIGH=black
@@ -103,7 +110,11 @@ Zref=double(A.Zridge_aligned(:,:,i0));
 Zmap=double(A.Zridge_aligned(:,:,imap));
 
 %% Presentation figure: 3 x 3 panels = map + 8 selected visits
-f=figure('Color','w','Units','inches','Position',[1 3 14 9]);
+f=figure('Color','w','Units','inches','Position',[1 1 sty.canvasWidth sty.height], ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 tl=tiledlayout(f,3,3,'TileSpacing','compact','Padding','none');
 % (a) Grayscale 21 Jan ALS FREEBOARD, rotated 90 degrees CLOCKWISE.
 % Map MP positions are reconstructed from the VERY SAME x_fixed and
@@ -150,22 +161,22 @@ for j=1:numel(ids)
     [~,ii]=max(xy(:,2));
     text(ax,xy(ii,2)+3,-xy(ii,1),ids{j}, ...
         'HorizontalAlignment','left','FontWeight','normal', ...
-        'FontSize',F.transectNames,'Color',mapLineColors(j,:));
+        'FontSize',sty.transectLabel,'Color',mapLineColors(j,:));
 end
-xlabel(ax,'y (m)','FontSize',F.mapAxisLabels);
-ylabel(ax,'x (m)','FontSize',F.mapAxisLabels);
+xlabel(ax,'y (m)','FontSize',sty.label);
+ylabel(ax,'x (m)','FontSize',sty.label);
 title(ax,'21 Jan ALS freeboard | 28 Feb MP positions', ...
-    'FontWeight','normal','FontSize',F.mapTitle);
-set(ax,'FontSize',F.mapTicks,'TickDir','out','Box','on','Layer','top');
+    'FontWeight','normal','FontSize',sty.title);
+set(ax,'FontSize',sty.tick,'TickDir','out','Box','on','Layer','top');
 % Two compact, independent colour scales entirely INSIDE panel (a).
 % True-colour image strips avoid assigning both quantities one colormap.
-draw_inside_scale(ax,[-42 -14],[26.0 27.3],map_colors, ...
-    [0 2],'ALS freeboard (m)',F);
-draw_inside_scale(ax,[7 35],[26.0 27.3],mp_map_colors, ...
-    mp_map_scale_m,'MP snow depth (m)',F);
+draw_inside_scale(ax,[-42 -14],[25.0 28.0],map_colors, ...
+    [0 2],'ALS freeboard (m)',sty);
+draw_inside_scale(ax,[7 35],[25.0 28.0],mp_map_colors, ...
+    mp_map_scale_m,'MP snow depth (m)',sty);
 set(ax,'YDir','normal'); % RGB inset strips must not reverse rotated map axes
-text(ax,-0.14,1.055,'(a)','Units','normalized', ...
-    'Clipping','off','FontSize',F.panelLetters,'FontWeight','normal');
+text(ax,-0.11,1.08,'(a)','Units','normalized', ...
+    'Clipping','off','FontSize',sty.panel,'FontWeight','normal');
 % Transect visits in chronological order.
 visits=struct('Transect',{},'MPDate',{},'ALSDate',{},'MPX',{},'MPH',{}, ...
     'ALSX',{},'ALSH',{},'SailLeft',{},'SailRight',{},'SailBias',{}, ...
@@ -267,29 +278,29 @@ for p=1:numel(plot_indices)
     xticks(ax,-20:10:20);yticks(ax,0:0.5:2);
     title(ax,sprintf('%s: MP %s, ALS %s',char(V.Transect), ...
     datestr(V.MPDate,'dd mmm'),datestr(V.ALSDate,'dd mmm')), ...
-    'FontWeight','normal','FontSize',F.profileTitles);
+    'FontWeight','normal','FontSize',sty.title);
     letter=char('a'+p);
-    text(ax,-0.14,1.055,sprintf('(%s)',letter), ...
-        'Units','normalized','Clipping','off','FontSize',F.panelLetters,'FontWeight','normal');
+    text(ax,-0.08,1.08,sprintf('(%s)',letter), ...
+        'Units','normalized','Clipping','off','FontSize',sty.panel,'FontWeight','normal');
     % Only two matched-footprint statistics, R1-style Pearson r and bias.
     info=sprintf(['Sail: r = %.2f, bias = %+.0f cm\n' ...
               '30 m window: r = %.2f, bias = %+.0f cm'], ...
     V.SailR,100*V.SailBias,V.WindowR,100*V.WindowBias);
     text(ax,0.035,0.965,info,'Units','normalized', ...
-        'VerticalAlignment','top','FontSize',F.metrics, ...
+        'VerticalAlignment','top','FontSize',sty.annotation, ...
         'Color',[0.10 0.10 0.10]); % NO background rectangle
-    set(ax,'FontSize',F.profileTicks,'Box','on','TickDir','out','Layer','top');
+    set(ax,'FontSize',sty.tick,'Box','on','TickDir','out','Layer','top');
     if p==1
         leg=legend(ax,[hMP hALS], ...
             {'Magnaprobe depth','ALS accumulation'}, ...
-            'Location','east','Box','off','FontSize',F.legend);
+            'Location','east','Box','off','FontSize',sty.legend);
         leg.ItemTokenSize=[18 8];
     end
     if tile>=7
-        xlabel(ax,'Distance from reference crest (m)','FontSize',F.profileAxisLabels);
+        xlabel(ax,'Distance from reference crest (m)','FontSize',sty.label);
     end
     if p==1 || mod(tile-1,3)==0
-        ylabel(ax,'Snow depth / accumulation (m)','FontSize',F.profileAxisLabels);
+        ylabel(ax,'Snow depth / accumulation (m)','FontSize',sty.label);
     end
 end
 fprintf(['Figure displays 8 visits. A2 28 Feb and 10 Apr were OMITTED ' ...
@@ -299,7 +310,7 @@ out_dir=work_dir;
 if ~isfolder(fig_dir),mkdir(fig_dir);end
 if ~isfolder(out_dir),mkdir(out_dir);end
 figname=fullfile(fig_dir,'FigS3_AR_transect.png');
-exportgraphics(f,figname,'Resolution',300);
+exportgraphics(f,figname,'Resolution',sty.dpi);
 % Save only scalar metrics; no cell vectors in summary CSV.
 N=numel(visits);
 Transect=strings(N,1);MPDate=NaT(N,1);ALSDate=NaT(N,1);
@@ -335,12 +346,12 @@ if nnz(inmp)>=3 && nnz(inals)>=3
 end
 end
 
-function draw_inside_scale(ax,xrange,yrange,colors,value_range,captionText,F)
+function draw_inside_scale(ax,xrange,yrange,colors,value_range,captionText,sty)
 % A horizontal RGB scale inside existing axes; doesn't alter colormap/clim.
 x0=xrange(1);x1=xrange(2);y0=yrange(1);y1=yrange(2);
 % Pale backing keeps both the labels and bars legible over grayscale ALS.
 patch(ax,[x0-2.5 x1+2.5 x1+2.5 x0-2.5], ...
-    [y0-6 y0-6 y1+5 y1+5],[1 1 1], ...
+    [y0-9 y0-9 y1+8 y1+8],[1 1 1], ...
     'FaceAlpha',0.90,'EdgeColor','none','HandleVisibility','off');
 n=size(colors,1);
 strip=repmat(reshape(colors,[1 n 3]),[4 1 1]);
@@ -348,15 +359,15 @@ image(ax,'XData',[x0 x1],'YData',[y0 y1],'CData',strip, ...
     'HandleVisibility','off');
 plot(ax,[x0 x1 x1 x0 x0],[y0 y0 y1 y1 y0],'-', ...
     'Color',[0.15 0.15 0.15],'LineWidth',0.7,'HandleVisibility','off');
-text(ax,(x0+x1)/2,y1+1.1,captionText,'FontSize',F.scaleTitles,'Color',[0.08 0.08 0.08], ...
+text(ax,(x0+x1)/2,y1+1.1,captionText,'FontSize',sty.scaleTitle,'Color',[0.08 0.08 0.08], ...
     'HorizontalAlignment','center','VerticalAlignment','bottom','Interpreter','none');
 fmt='%.2g';
 text(ax,x0,y0-0.9,sprintf(fmt,value_range(1)), ...
-    'FontSize',F.scaleTicks,'HorizontalAlignment','left','VerticalAlignment','top');
+    'FontSize',sty.scaleTick,'HorizontalAlignment','left','VerticalAlignment','top');
 text(ax,(x0+x1)/2,y0-0.9,sprintf(fmt,mean(value_range)), ...
-    'FontSize',F.scaleTicks,'HorizontalAlignment','center','VerticalAlignment','top');
+    'FontSize',sty.scaleTick,'HorizontalAlignment','center','VerticalAlignment','top');
 text(ax,x1,y0-0.9,sprintf(fmt,value_range(2)), ...
-    'FontSize',F.scaleTicks,'HorizontalAlignment','right','VerticalAlignment','top');
+    'FontSize',sty.scaleTick,'HorizontalAlignment','right','VerticalAlignment','top');
 end
 function [r,r2corr,r2skill,rmse,n,bias]=score_domain(xm,hm,xals,hals,bounds)
 % r/r^2 = Pearson pattern statistics; r2skill = 1 - SSE/SST.

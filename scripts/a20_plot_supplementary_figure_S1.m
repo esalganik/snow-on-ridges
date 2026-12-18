@@ -21,6 +21,23 @@
 
 clear; close all;
 
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.06866;
+sty.height       = 7.202;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Arial';
+sty.tick         = 9;
+sty.label        = 10;
+sty.title        = 10;
+sty.legend       = 9;
+sty.panel        = 10;
+sty.annotation   = 9;
+
 % ========================================================================
 % 1. PATHS
 % ========================================================================
@@ -72,13 +89,13 @@ seasonStart = datetime(2019,10,1);
 % 3. FIGURE STYLE
 % ========================================================================
 
-fontName = 'Arial';
+fontName = sty.fontName;
 
-tickFontSize = 9;
-axisLabelSize = 10;
-titleFontSize = 10;
-legendFontSize = 8;
-panelLetterSize = 9;
+tickFontSize = sty.tick;
+axisLabelSize = sty.label;
+titleFontSize = sty.title;
+legendFontSize = sty.legend;
+panelLetterSize = sty.panel;
 
 plotLineWidth = 1.6;
 markerSize = 4.5;
@@ -617,7 +634,7 @@ fprintf('====================================================\n');
 
 groupNames = { ...
     'FYI H < 1 m', ...
-    'FYI H >= 1 m', ...
+    'FYI H \geq 1 m', ...
     'SYI'};
 
 for g = 1:nGroups
@@ -673,9 +690,13 @@ fprintf('Pooled volume fraction: %.1f%%\n', ...
 
 fig = figure( ...
     'Color','w', ...
-    'Units','centimeters', ...
-    'Position',[2 2 23 15.5], ...
-    'Name','Figure S2 - Window sensitivity');
+    'Units','inches', ...
+    'Position',[1 1 sty.canvasWidth sty.height], ...
+    'Name','Figure S2 - Window sensitivity', ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 
 tl = tiledlayout( ...
     fig,2,2, ...
@@ -714,7 +735,7 @@ xticks(ax1,[10 20 30 40 50 60]);
 
 text(ax1,32,CVR2(idx30), ...
     sprintf('30 m: R^2 = %.3f',CVR2(idx30)), ...
-    'FontSize',8.5, ...
+    'FontSize',sty.annotation, ...
     'Color',colorAll, ...
     'VerticalAlignment','bottom');
 
@@ -888,9 +909,8 @@ drawnow;
 % ========================================================================
 
 exportgraphics(fig,outputFile, ...
-    'Resolution',300, ...
+    'Resolution',sty.dpi, ...
     'BackgroundColor','white');
-
 fprintf('\n====================================================\n');
 fprintf('A20 - FIGURE S2 COMPLETED\n');
 fprintf('====================================================\n');

@@ -11,7 +11,8 @@
 % reimportRaw = false:
 %   Load previously extracted precipitation.
 %
-% Always display and save the precipitation figure.
+% Save the processed precipitation time series for Figure 2.
+% Plotting is handled separately by b09_Fig1_forcing.m.
 % =========================================================
 
 reimportRaw = true;

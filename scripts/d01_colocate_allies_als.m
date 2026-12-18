@@ -2,7 +2,7 @@
 % Adapted from a4_auto_colocation_fixed.m (original method and QC).
 % All 15 ALS scans use the same anchor (-130, -650) m, beginning at scan 5.
 % Original global ALS colocated MAT files are READ ONLY.
-% All generated files are saved under diagnostic_magnaprobe only.
+% All generated files are saved under processed/allies_validation/.
 tic
 
 % =========================================================

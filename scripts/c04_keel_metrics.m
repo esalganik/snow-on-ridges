@@ -9,7 +9,8 @@ root=fileparts(fileparts(mfilename('fullpath')));
 A=load(fullfile(root,'processed','r1_rov_registered_rebuilt.mat'));
 x=A.x_rov_reg; y=A.y_rov_reg; D=A.d_fr_reg;
 [ny,nx,ns]=size(D);
-cor=[0 .03 .375 -.1075 .4 .4 .0375 -.04 -.1575 .10];
+cor=[0 .03 .375 -.1075 .4 .0375 -.04 -.1575 .10];
+assert(numel(cor)==ns,'ROV correction count does not match survey count.');
 B=ones(6)/36;
 d_fr_sm=nan(size(D));
 for k=1:ns, d_fr_sm(:,:,k)=conv2(D(:,:,k)+cor(k),B,'same'); end

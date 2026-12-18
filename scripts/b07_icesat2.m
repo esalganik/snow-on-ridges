@@ -17,9 +17,10 @@
 % - Do not smooth across long observation gaps
 %
 % Outputs:
-% - Radius sensitivity figure
-% - Raw/smoothed freeboard and sampling support figure
 % - CSV and MAT containing all radii and diagnostics
+% - Processed freeboard time series for Figure 2
+%
+% Plotting is handled separately by b09_Fig1_forcing.m.
 %
 % Input directories remain read-only.
 % =========================================================

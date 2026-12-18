@@ -46,7 +46,22 @@ widthCorrection = 2/pi;
 neighborhoodWidth_m = 30;
 saveFigure = true;
 saveData = false;
-figDPI = 300;
+
+% FIGURE APPEARANCE — edit these values for this figure only.
+% Width is the target tight-export width, in inches; height is canvas height.
+% Canvas correction is calibrated from the original cropped PNG.
+% Fonts in points; reference: Figure 3 (R1). No shared settings file.
+sty.width        = 10;     % Target cropped width (approximate)
+sty.canvasWidth  = sty.width * 1.04504;
+sty.height       = 9.221;  % Independently adjustable canvas height
+sty.dpi          = 300;
+sty.fontName     = 'Arial';
+sty.tick         = 11;
+sty.label        = 11;
+sty.title        = 11;
+sty.legend       = 11;
+sty.panel        = 10;
+
 originalSMLGLastMonth = datetime(2021,7,1); % Ignore later MERRA-2 extension
 % ------------------------------------------------------------------------
 
@@ -191,9 +206,13 @@ seasonColors = cmap(iColor,:);
 seasonMarkers = repmat({'o'},1,7);
 
 % Create the five-panel manuscript figure.
-fig = figure('Color','w','Units','centimeters', ...
-    'Position',[3 3 25.5 22.5], ...
-    'Name','UMD-RDA snow accumulation: 2018–2025');
+fig = figure('Color','w','Units','inches', ...
+    'Position',[1 1 sty.canvasWidth sty.height], ...
+    'Name','UMD-RDA snow accumulation: 2018–2025', ...
+    'DefaultAxesFontName',sty.fontName, ...
+    'DefaultTextFontName',sty.fontName, ...
+    'DefaultAxesFontUnits','points', ...
+    'DefaultTextFontUnits','points');
 tl = tiledlayout(fig,3,2,'TileSpacing','compact','Padding','compact');
 
 ax1 = nexttile(tl,1); hold(ax1,'on'); box(ax1,'on');
@@ -288,7 +307,7 @@ end
 
 axesAll = [ax1 ax2 ax3 ax4 ax5];
 for ax = axesAll
-    set(ax,'FontName','Arial','FontSize',11,'TickDir','in', ...
+    set(ax,'FontName',sty.fontName,'FontSize',sty.tick,'TickDir','in', ...
         'TickLength',[0.012 0.012],'LineWidth',0.8, ...
         'Box','on','XGrid','off','YGrid','off','Layer','top');
     xlim(ax,[-2 7]);
@@ -317,23 +336,32 @@ ylim(ax4,[0 max(6,ceil(max(meanRegionalProxy_cm,[],'omitnan')))]);
 % Use the same range as panel (b), permitting direct visual comparison.
 ylim(ax5,[0 35]);
 
+% Explicit axis fonts, independent of automatic label multipliers.
+for hAx = axesAll
+    hAx.FontUnits = 'points';
+    hAx.FontName = sty.fontName;
+    hAx.FontSize = sty.tick;
+    hAx.XLabel.FontSize = sty.label;
+    hAx.YLabel.FontSize = sty.label;
+    hAx.Title.FontSize = sty.title;
+end
 % Place panel letters separately from titles.
 letters = {'(a)','(b)','(c)','(d)'};
 for j = 1:4
-    text(axesAll(j),-0.14,1.04,letters{j}, ...
-        'Units','normalized','FontName','Arial','FontSize',11, ...
+    text(axesAll(j),-0.10,1.04,letters{j}, ...
+        'Units','normalized','FontName',sty.fontName,'FontSize',sty.panel, ...
         'Clipping','off','HorizontalAlignment','left', ...
         'VerticalAlignment','bottom');
 end
-text(ax5,-0.07,1.04,'(e)', ...
-    'Units','normalized','FontName','Arial','FontSize',11, ...
+text(ax5,-0.05,1.04,'(e)', ...
+    'Units','normalized','FontName',sty.fontName,'FontSize',sty.panel, ...
     'Clipping','off','HorizontalAlignment','left', ...
     'VerticalAlignment','bottom');
 
 legendLabels = cellstr(compose('%d-%02d',allSeasons,mod(allSeasons+1,100)));
 lgd = legend(ax1,legendHandles,legendLabels, ...
     'Location','southoutside','Orientation','horizontal', ...
-    'Box','off','FontSize',11,'NumColumns',7);
+    'Box','off','FontSize',sty.legend,'NumColumns',7);
 lgd.Layout.Tile = 'south';
 lgd.Units = 'normalized';
 lgd.Position(2) = lgd.Position(2) + 0.015;
@@ -344,14 +372,14 @@ contextLabels = { ...
     'Snow depth: SM-LG ERA5', ...
     'Snow depth: KuLa'};
 legend(ax5,[hRidge hMERRA hERA hKuLa],contextLabels, ...
-    'Box','off','Location','northwest','FontSize',9.5);
+    'Box','off','Location','northwest','FontSize',sty.legend);
 
 drawnow;
 
 if saveFigure
     if ~isfolder(figureDir), mkdir(figureDir); end
     outFigure = fullfile(figureDir,'Fig8_UMD-RDA.png');
-    exportgraphics(fig,outFigure,'Resolution',figDPI,'BackgroundColor','white');
+    exportgraphics(fig,outFigure,'Resolution',sty.dpi,'BackgroundColor','white');
     fprintf('\nFigure saved:\n%s\n',outFigure);
 else
     fprintf('\nFigure displayed but not saved (saveFigure = false).\n');
